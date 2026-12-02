@@ -1,29 +1,40 @@
 <script setup>
 import { reactive, watch, ref, computed, nextTick, onMounted, onUnmounted } from 'vue';
-import { computeScaledWeights, pickWeighted, sortForDisplay } from '../../utils/rivals';
+import {
+  computeScaledWeights,
+  mergeSavedRoster,
+  pickWeighted,
+  sanitizeLevel,
+  sortForDisplay,
+} from '../../utils/rivals';
 import { EVENTS, annotateEvents } from '../../utils/rivals-events';
 import { EYE_LINE, SHOW_EYE_LINE, portraitOffset } from '../../utils/rivals-portraits';
 
+// Character select screen order, grouped by element. A new character goes in
+// with its element here; saved levels are matched by name, so they survive.
+const ROSTER = [
+  ['fire', 'Zetterburn'],
+  ['fire', 'Clairen'],
+  ['fire', 'Loxodont'],
+  ['fire', 'Forsburn'],
+  ['fire', 'Burnette'],
+  ['earth', 'Kragg'],
+  ['earth', 'Maypul'],
+  ['earth', 'Olympia'],
+  ['earth', 'Galvan'],
+  ['earth', 'La Reina'],
+  ['air', 'Wrastor'],
+  ['air', 'Fleet'],
+  ['air', 'Absa'],
+  ['water', 'Ranno'],
+  ['water', 'Orcane'],
+  ['water', 'Etalus'],
+  ['water', 'Slade'],
+  ['water', 'Gouie'],
+];
+
 function getDefault() {
-  return [
-    { type: 'fire', name: 'Zetterburn', level: 0, editing: false, enabled: true },
-    { type: 'fire', name: 'Clairen', level: 0, editing: false, enabled: true },
-    { type: 'fire', name: 'Loxodont', level: 0, editing: false, enabled: true },
-    { type: 'fire', name: 'Forsburn', level: 0, editing: false, enabled: true },
-    { type: 'earth', name: 'Kragg', level: 0, editing: false, enabled: true },
-    { type: 'earth', name: 'Maypul', level: 0, editing: false, enabled: true },
-    { type: 'earth', name: 'Olympia', level: 0, editing: false, enabled: true },
-    { type: 'earth', name: 'Galvan', level: 0, editing: false, enabled: true },
-    { type: 'earth', name: 'La Reina', level: 0, editing: false, enabled: true },
-    { type: 'air', name: 'Wrastor', level: 0, editing: false, enabled: true },
-    { type: 'air', name: 'Fleet', level: 0, editing: false, enabled: true },
-    { type: 'air', name: 'Absa', level: 0, editing: false, enabled: true },
-    { type: 'water', name: 'Ranno', level: 0, editing: false, enabled: true },
-    { type: 'water', name: 'Orcane', level: 0, editing: false, enabled: true },
-    { type: 'water', name: 'Etalus', level: 0, editing: false, enabled: true },
-    { type: 'water', name: 'Slade', level: 0, editing: false, enabled: true },
-    { type: 'water', name: 'Gouie', level: 0, editing: false, enabled: true },
-  ];
+  return ROSTER.map(([type, name]) => ({ type, name, level: 0, editing: false, enabled: true }));
 }
 
 const characters = reactive(getDefault());
@@ -41,24 +52,22 @@ onMounted(() => {
     return; // corrupt save — keep defaults
   }
 
-  if (!Array.isArray(savedChars) || savedChars.length !== characters.length) return;
-
-  characters.splice(
-    0,
-    characters.length,
-    // Backfill `enabled` for saves that predate this feature
-    ...savedChars.map((c) => ({ editing: false, enabled: true, ...c }))
-  );
+  const merged = mergeSavedRoster(getDefault(), savedChars);
+  if (merged) characters.splice(0, characters.length, ...merged);
 });
 
 function increment(char) {
-  char.level++;
+  char.level = sanitizeLevel(char.level) + 1;
 }
 
 function decrement(char) {
-  if (char.level > 0) {
-    char.level--;
-  }
+  char.level = Math.max(0, sanitizeLevel(char.level) - 1);
+}
+
+// The level input is free text, so settle whatever was typed once editing ends
+function finishEditing(char) {
+  char.editing = false;
+  char.level = sanitizeLevel(char.level);
 }
 
 function toggleEnabled(char) {
@@ -87,7 +96,7 @@ const isShuffling = ref(false);
 
 function weightsFor(eligibleChars) {
   return computeScaledWeights(
-    eligibleChars.map((c) => c.level),
+    eligibleChars.map((c) => sanitizeLevel(c.level)),
     invertRatio.value
   );
 }
@@ -143,7 +152,7 @@ const characterProbabilities = computed(() => {
 
 function getCharPercent(name) {
   const found = characterProbabilities.value.find((c) => c.name === name);
-  return found ? found.percent : '0';
+  return found ? found.percent : 0;
 }
 
 function selectAll() {
@@ -310,11 +319,16 @@ onUnmounted(() => {
 
 const cardRefs = ref({});
 
+// Presskit renders are named like "LaReina-2D.png"
+function portraitUrl(char) {
+  return `url(/images/${char.name.replace(/ /g, '')}-2D.png)`;
+}
+
 // Framing lives in utils/rivals-portraits so the per-character offsets are one
-// short table to tune rather than 17 entries buried in the roster.
+// short table to tune rather than buried in the roster.
 function portraitStyle(char) {
   return {
-    backgroundImage: `url(/images/${char.name.replace(/ /g, '')}-2D.png)`,
+    backgroundImage: portraitUrl(char),
     backgroundPosition: `center calc(50% + ${portraitOffset(char.name)}px)`,
   };
 }
@@ -338,7 +352,7 @@ async function startEditing(char) {
 
 async function handleTab(char, index, event) {
   event.preventDefault();
-  char.editing = false;
+  finishEditing(char);
   // Tab follows what's on screen, so walk the sorted list rather than `characters`
   const list = displayedCharacters.value;
   const next = event.shiftKey ? list[index - 1] : list[index + 1];
@@ -358,9 +372,7 @@ async function handleTab(char, index, event) {
     <div v-if="selectedCharacter" class="parallelogram-left" :class="`${selectedCharacter.type}`">
       <div
         class="selected-char-background"
-        :style="{
-          backgroundImage: `url(/images/${selectedCharacter.name.replace(/ /g, '')}-2D.png)`,
-        }"
+        :style="{ backgroundImage: portraitUrl(selectedCharacter) }"
       ></div>
       <div class="card-items">
         <div class="name">{{ selectedCharacter.name }} ({{ selectedCharacter.level }})</div>
@@ -615,10 +627,10 @@ async function handleTab(char, index, event) {
                 enterkeyhint="next"
                 type="number"
                 @focus="startEditing(char)"
-                @blur="char.editing = false"
-                @keyup.enter="char.editing = false"
+                @blur="finishEditing(char)"
+                @keyup.enter="finishEditing(char)"
                 @keydown.tab="handleTab(char, index, $event)"
-                @keydown.esc="char.editing = false"
+                @keydown.esc="finishEditing(char)"
               />
             </div>
 
@@ -866,7 +878,6 @@ async function handleTab(char, index, event) {
 
 .parallelogram-left .name {
   text-align: right;
-  /* margin-right: 8px; */
   color: var(--vp-c-white);
 }
 
@@ -1227,12 +1238,5 @@ async function handleTab(char, index, event) {
 .scroll-to-btn:hover {
   background: rgba(255, 255, 255, 0.35);
   transform: translateY(2px);
-}
-
-.visually-hidden {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
 }
 </style>
