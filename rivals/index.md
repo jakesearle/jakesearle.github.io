@@ -33,4 +33,6 @@ import RivalsRandom from '../components/rivals/RivalsRandom.vue'
 
 I really like Rivals 2, I haven't decided on a main yet. Here you can enter your XP level for each character, and the higher the level is, the more likely that character will be selected.
 
+Also: the [Alt Palette Tracker](/rivals/palettes/) keeps track of which Coin Shop palettes to look out for, based on the skins you own.
+
 <RivalsRandom />
