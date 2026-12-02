@@ -502,3 +502,7 @@ scripts/**/cache/
 ### History-scrub tooling (never commit — may reference secrets) ###
 .rewrite/
 needles.txt
+
+# Claude Code: local permissions and worktree copies of this repo
+.claude/settings.local.json
+.claude/worktrees/

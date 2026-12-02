@@ -68,6 +68,13 @@ SKIP_PII_CHECK=1 git push ...      # or git push --no-verify
 | `npm run format`     | Prettier (`format:check` to verify only)  |
 | `npm run hooks:test` | Run the privacy scan against staged files |
 
+The Rivals 2 Alt Palette Tracker's data (`rivals/palettes/palettes.json`) is
+scraped from dragdown.wiki by `scripts/rivals2-skins/scrape_palettes.py`.
+`.github/workflows/refresh-palettes.yml` re-runs it every Friday (or on demand
+from the Actions tab), commits only when skins or palettes change, and then
+starts a deploy. It stops without writing if characters or skins go missing,
+which usually means the wiki's layout changed.
+
 CI runs lint, typecheck, and tests before building — see
 `.github/workflows/deploy.yml`.
 

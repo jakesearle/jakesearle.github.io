@@ -5,6 +5,7 @@
   {
    "name": "Absa",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Absa",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/c/c0/RoA2_Absa_Stock.png/50px-RoA2_Absa_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -591,6 +592,7 @@
   {
    "name": "Burnette",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Burnette",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/3/3f/RoA2_Burnette_Stock.png/50px-RoA2_Burnette_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -825,6 +827,7 @@
   {
    "name": "Clairen",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Clairen",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/a/a0/RoA2_Clairen_Stock.png/50px-RoA2_Clairen_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -1636,6 +1639,7 @@
   {
    "name": "Etalus",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Etalus",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/8/86/RoA2_Etalus_Stock.png/50px-RoA2_Etalus_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -2189,6 +2193,7 @@
   {
    "name": "Fleet",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Fleet",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/2/25/RoA2_Fleet_Stock.png/50px-RoA2_Fleet_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -2838,6 +2843,7 @@
   {
    "name": "Forsburn",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Forsburn",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/c/c8/RoA2_Forsburn_Stock.png/50px-RoA2_Forsburn_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -3533,6 +3539,7 @@
   {
    "name": "Galvan",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Galvan",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/5/51/RoA2_Galvan_Stock.png/50px-RoA2_Galvan_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -3952,6 +3959,7 @@
   {
    "name": "Gouie",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Gouie",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/3/37/RoA2_Gouie_Stock.png/50px-RoA2_Gouie_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -4290,6 +4298,7 @@
   {
    "name": "Kragg",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Kragg",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/0/05/RoA2_Kragg_Stock.png/50px-RoA2_Kragg_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -4990,6 +4999,7 @@
   {
    "name": "La Reina",
    "wiki": "https://dragdown.wiki/wiki/RoA2/La_Reina",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/2/21/RoA2_La_Reina_Stock.png/50px-RoA2_La_Reina_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -5368,6 +5378,7 @@
   {
    "name": "Loxodont",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Loxodont",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/4/42/RoA2_Loxodont_Stock.png/50px-RoA2_Loxodont_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -5730,12 +5741,299 @@
        "image": "https://static.wikitide.net/dragdownwiki/thumb/6/67/T_Lox_Mammoth_Gold_CSP.png/200px-T_Lox_Mammoth_Gold_CSP.png"
       }
      ]
+    },
+    {
+     "name": "Gardener",
+     "rarity": "Rare",
+     "description": "Rare Tier skin available for purchase in the Bucks Shop or in the Springbound Bundle. It has custom VFX.",
+     "wiki": "https://dragdown.wiki/wiki/RoA2/Loxodont#Gardener",
+     "palettes": [
+      {
+       "name": "Neutral",
+       "unlock": "Purchasable in the Bucks Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/b/b3/T_Lox_Gardener_Neutral_CSP.png/200px-T_Lox_Gardener_Neutral_CSP.png"
+      },
+      {
+       "name": "Blue",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/1/1f/T_Lox_Gardener_Blue_CSP.png/200px-T_Lox_Gardener_Blue_CSP.png"
+      },
+      {
+       "name": "Red",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/d/d9/T_Lox_Gardener_Red_CSP.png/200px-T_Lox_Gardener_Red_CSP.png"
+      },
+      {
+       "name": "Green",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/f/fa/T_Lox_Gardener_Green_CSP.png/200px-T_Lox_Gardener_Green_CSP.png"
+      },
+      {
+       "name": "Gold",
+       "unlock": "Patreon - Golden Patron exclusive",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/5/56/T_Lox_Gardener_Gold_CSP.png/200px-T_Lox_Gardener_Gold_CSP.png"
+      }
+     ]
+    },
+    {
+     "name": "Pool Party",
+     "rarity": "Rare",
+     "description": "Rare Tier skin available for purchase in the Bucks Shop or in the Pool Party Bundle. It has custom VFX.",
+     "wiki": "https://dragdown.wiki/wiki/RoA2/Loxodont#Pool_Party",
+     "palettes": [
+      {
+       "name": "Neutral",
+       "unlock": "Purchasable in the Bucks Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/4/4e/T_Lox_Summer_Neutral_CSP.png/200px-T_Lox_Summer_Neutral_CSP.png"
+      },
+      {
+       "name": "Blue",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/2/20/T_Lox_Summer_Blue_CSP.png/200px-T_Lox_Summer_Blue_CSP.png"
+      },
+      {
+       "name": "Red",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/2/22/T_Lox_Summer_Red_CSP.png/200px-T_Lox_Summer_Red_CSP.png"
+      },
+      {
+       "name": "Green",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/b/b8/T_Lox_Summer_Green_CSP.png/200px-T_Lox_Summer_Green_CSP.png"
+      },
+      {
+       "name": "Gold",
+       "unlock": "Patreon - Golden Patron exclusive",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/6/6f/T_Lox_Summer_Gold_CSP.png/200px-T_Lox_Summer_Gold_CSP.png"
+      }
+     ]
+    },
+    {
+     "name": "Lovers",
+     "rarity": "Rare",
+     "description": "Rare Tier skin available in the Lovers Unmatched Event Pass at Event Level 12.",
+     "wiki": "https://dragdown.wiki/wiki/RoA2/Loxodont#Lovers",
+     "palettes": [
+      {
+       "name": "Neutral",
+       "unlock": "Lovers Unmatched Event Pass",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/0/08/T_Lox_Lovers_Neutral_CSP.png/200px-T_Lox_Lovers_Neutral_CSP.png"
+      },
+      {
+       "name": "Blue",
+       "unlock": "Lovers Unmatched Event Pass",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/2/20/T_Lox_Lovers_Blue_CSP.png/200px-T_Lox_Lovers_Blue_CSP.png"
+      },
+      {
+       "name": "Red",
+       "unlock": "Lovers Unmatched Event Pass",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/0/06/T_Lox_Lovers_Red_CSP.png/200px-T_Lox_Lovers_Red_CSP.png"
+      },
+      {
+       "name": "Green",
+       "unlock": "Lovers Unmatched Event Pass",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/f/fc/T_Lox_Lovers_Green_CSP.png/200px-T_Lox_Lovers_Green_CSP.png"
+      },
+      {
+       "name": "White",
+       "unlock": "Purchasable in the Coin Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/c/c8/T_Lox_Lovers_White_CSP.png/200px-T_Lox_Lovers_White_CSP.png"
+      },
+      {
+       "name": "Mint",
+       "unlock": "Purchasable in the Coin Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/0/01/T_Lox_Lovers_Mint_CSP.png/200px-T_Lox_Lovers_Mint_CSP.png"
+      },
+      {
+       "name": "Cool Blue",
+       "unlock": "Purchasable in the Coin Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/b/bb/T_Lox_Lovers_CoolBlue_CSP.png/200px-T_Lox_Lovers_CoolBlue_CSP.png"
+      },
+      {
+       "name": "Gold",
+       "unlock": "Stang0 Loxodont Challenge",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/e/e1/T_Lox_Lovers_Gold_CSP.png/200px-T_Lox_Lovers_Gold_CSP.png"
+      },
+      {
+       "name": "Extra1",
+       "unlock": "Patreon - Golden Patreon Exclusive",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/b/bc/T_Lox_Lovers_Extra1_CSP.png/200px-T_Lox_Lovers_Extra1_CSP.png"
+      }
+     ]
+    },
+    {
+     "name": "Chef",
+     "rarity": "Epic",
+     "description": "Epic Tier skin available for purchase in the Bucks Shop or in the Chef Loxodont Bundle. It has custom VFX, SFX, and a custom victory theme.",
+     "wiki": "https://dragdown.wiki/wiki/RoA2/Loxodont#Chef",
+     "palettes": [
+      {
+       "name": "Neutral",
+       "unlock": "Purchasable in the Bucks Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/7/7d/T_Lox_Chef_Neutral_CSP.png/200px-T_Lox_Chef_Neutral_CSP.png"
+      },
+      {
+       "name": "Blue",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/6/63/T_Lox_Chef_Blue_CSP.png/200px-T_Lox_Chef_Blue_CSP.png"
+      },
+      {
+       "name": "Red",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/8/8f/T_Lox_Chef_Red_CSP.png/200px-T_Lox_Chef_Red_CSP.png"
+      },
+      {
+       "name": "Green",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/a/a5/T_Lox_Chef_Green_CSP.png/200px-T_Lox_Chef_Green_CSP.png"
+      },
+      {
+       "name": "Black",
+       "unlock": "Purchasable in the Coin Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/0/03/T_Lox_Chef_Black_CSP.png/200px-T_Lox_Chef_Black_CSP.png"
+      },
+      {
+       "name": "Gold",
+       "unlock": "Patreon - Golden Patron exclusive",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/c/ca/T_Lox_Chef_Gold_CSP.png/200px-T_Lox_Chef_Gold_CSP.png"
+      }
+     ]
+    },
+    {
+     "name": "Hockey",
+     "rarity": "Epic",
+     "description": "Epic Tier skin available for purchase in the Bucks Shop or in the Hockey Bundle. It has custom VFX, SFX, and a custom victory theme.",
+     "wiki": "https://dragdown.wiki/wiki/RoA2/Loxodont#Hockey",
+     "palettes": [
+      {
+       "name": "Neutral",
+       "unlock": "Purchasable in the Bucks Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/2/2a/T_Lox_Hockey_Neutral_CSP.png/200px-T_Lox_Hockey_Neutral_CSP.png"
+      },
+      {
+       "name": "Blue",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/1/1b/T_Lox_Hockey_Blue_CSP.png/200px-T_Lox_Hockey_Blue_CSP.png"
+      },
+      {
+       "name": "Red",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/8/81/T_Lox_Hockey_Red_CSP.png/200px-T_Lox_Hockey_Red_CSP.png"
+      },
+      {
+       "name": "Green",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/9/9b/T_Lox_Hockey_Green_CSP.png/200px-T_Lox_Hockey_Green_CSP.png"
+      },
+      {
+       "name": "Orange",
+       "unlock": "Purchasable in the Coin Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/1/14/T_Lox_Hockey_Orange_CSP.png/200px-T_Lox_Hockey_Orange_CSP.png"
+      },
+      {
+       "name": "Gold",
+       "unlock": "Patreon - Golden Patron exclusive",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/3/34/T_Lox_Hockey_Gold_CSP.png/200px-T_Lox_Hockey_Gold_CSP.png"
+      },
+      {
+       "name": "BigMoves",
+       "unlock": "Purchased from LMBM bundle",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/e/e3/T_Lox_Hockey_BigMoves_CSP.png/200px-T_Lox_Hockey_BigMoves_CSP.png"
+      },
+      {
+       "name": "Valhalla",
+       "unlock": "Purchased from Valhalla V attendee store",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/5/57/T_Lox_Hockey_Valhalla_CSP.png/200px-T_Lox_Hockey_Valhalla_CSP.png"
+      },
+      {
+       "name": "BC",
+       "unlock": "Purchased from Battle of BC 7 online store",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/3/32/T_Lox_Hockey_BC_CSP.png/200px-T_Lox_Hockey_BC_CSP.png"
+      }
+     ]
+    },
+    {
+     "name": "Dark Future",
+     "rarity": "Epic",
+     "description": "Epic Tier skin available for purchase in the Bucks Shop or in the Aether Legends Bundle. It has custom VFX, SFX, and a custom victory theme.",
+     "wiki": "https://dragdown.wiki/wiki/RoA2/Loxodont#Dark_Future",
+     "palettes": [
+      {
+       "name": "Neutral",
+       "unlock": "Purchasable in the Bucks Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/4/43/T_Lox_DarkFuture_Neutral_CSP.png/200px-T_Lox_DarkFuture_Neutral_CSP.png"
+      },
+      {
+       "name": "Blue",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/2/21/T_Lox_DarkFuture_Blue_CSP.png/200px-T_Lox_DarkFuture_Blue_CSP.png"
+      },
+      {
+       "name": "Red",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/d/d3/T_Lox_DarkFuture_Red_CSP.png/200px-T_Lox_DarkFuture_Red_CSP.png"
+      },
+      {
+       "name": "Green",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/e/e8/T_Lox_DarkFuture_Green_CSP.png/200px-T_Lox_DarkFuture_Green_CSP.png"
+      },
+      {
+       "name": "White",
+       "unlock": "Purchasable in the Coin Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/6/63/T_Lox_DarkFuture_White_CSP.png/200px-T_Lox_DarkFuture_White_CSP.png"
+      },
+      {
+       "name": "Yellow",
+       "unlock": "Purchasable in the Coin Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/6/6d/T_Lox_DarkFuture_Yellow_CSP.png/200px-T_Lox_DarkFuture_Yellow_CSP.png"
+      },
+      {
+       "name": "Gold",
+       "unlock": "Patreon - Golden Patron exclusive",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/c/c2/T_Lox_DarkFuture_Gold_CSP.png/200px-T_Lox_DarkFuture_Gold_CSP.png"
+      }
+     ]
+    },
+    {
+     "name": "Plushie",
+     "rarity": "Epic",
+     "description": "Epic Tier skin that comes bundled with this character's Rivals 2 Edition Symbiote Studios Plushie!",
+     "wiki": "https://dragdown.wiki/wiki/RoA2/Loxodont#Plushie",
+     "palettes": [
+      {
+       "name": "Neutral",
+       "unlock": "Comes with plushie purchase",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/f/fd/T_Lox_Plushie_Neutral_CSP.png/200px-T_Lox_Plushie_Neutral_CSP.png"
+      },
+      {
+       "name": "Blue",
+       "unlock": "Comes with plushie purchase",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/b/b7/T_Lox_Plushie_Blue_CSP.png/200px-T_Lox_Plushie_Blue_CSP.png"
+      },
+      {
+       "name": "Red",
+       "unlock": "Comes with plushie purchase",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/9/9e/T_Lox_Plushie_Red_CSP.png/200px-T_Lox_Plushie_Red_CSP.png"
+      },
+      {
+       "name": "Green",
+       "unlock": "Comes with plushie purchase",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/e/e2/T_Lox_Plushie_Green_CSP.png/200px-T_Lox_Plushie_Green_CSP.png"
+      },
+      {
+       "name": "Gold",
+       "unlock": "Patreon - Golden Patron exclusive",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/b/bd/T_Lox_Plushie_Gold_CSP.png/200px-T_Lox_Plushie_Gold_CSP.png"
+      }
+     ]
     }
    ]
   },
   {
    "name": "Maypul",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Maypul",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/e/e3/RoA2_Maypul_Stock.png/50px-RoA2_Maypul_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -6431,6 +6729,7 @@
   {
    "name": "Olympia",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Olympia",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/e/ee/RoA2_Olympia_Stock.png/50px-RoA2_Olympia_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -6961,6 +7260,7 @@
   {
    "name": "Orcane",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Orcane",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/1/10/RoA2_Orcane_Stock.png/50px-RoA2_Orcane_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -7656,6 +7956,7 @@
   {
    "name": "Ranno",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Ranno",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/e/e5/RoA2_Ranno_Stock.png/50px-RoA2_Ranno_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -7736,7 +8037,7 @@
      ]
     },
     {
-     "name": "Solid",
+     "name": "Pond Frog",
      "rarity": "Common",
      "description": "Common Tier skin unlocked at Character Level 50. Cannot be purchased in the shop.",
      "wiki": "https://dragdown.wiki/wiki/RoA2/Ranno#Solid",
@@ -8492,6 +8793,7 @@
   {
    "name": "Slade",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Slade",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/5/59/RoA2_Slade_Stock.png/50px-RoA2_Slade_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -8797,6 +9099,7 @@
   {
    "name": "Wrastor",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Wrastor",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/4/43/RoA2_Wrastor_Stock.png/50px-RoA2_Wrastor_Stock.png",
    "skins": [
     {
      "name": "Default",
@@ -9426,6 +9729,7 @@
   {
    "name": "Zetterburn",
    "wiki": "https://dragdown.wiki/wiki/RoA2/Zetterburn",
+   "icon": "https://static.wikitide.net/dragdownwiki/thumb/5/5d/RoA2_Zetterburn_Stock.png/50px-RoA2_Zetterburn_Stock.png",
    "skins": [
     {
      "name": "Default",

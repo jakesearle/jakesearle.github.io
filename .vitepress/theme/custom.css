@@ -24,3 +24,20 @@
     break-inside: avoid;
   }
 }
+
+/* Pages with `pageClass: wide` in their frontmatter use more of a big screen
+   for grids, while their prose keeps a readable line length. The doubled
+   class outranks VitePress's own scoped max-width rules. */
+@media (min-width: 960px) {
+  .wide.wide .VPDoc:not(.has-sidebar) .container {
+    max-width: 1280px;
+  }
+
+  .wide.wide .VPDoc:not(.has-sidebar) .content {
+    max-width: none;
+  }
+}
+
+.wide .vp-doc p {
+  max-width: 75ch;
+}
