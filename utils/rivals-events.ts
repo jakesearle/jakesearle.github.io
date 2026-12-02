@@ -21,6 +21,32 @@ export interface RivalsEvent {
 
 export const EVENTS: RivalsEvent[] = [
   {
+    // Patch 1.8.0 — Primal: Ice Age bundle (Burnette, Ranno, Galvan), free
+    // track (Primal Absa), plus every earlier Primal skin: Primal (Orcane,
+    // Kragg, Forsburn, Loxodont, Etalus) and Primal Dawn (Wrastor, La Reina,
+    // Maypul, Olympia).
+    id: 'primal-ice-age',
+    name: 'Primal: Ice Age',
+    reward: '20% bonus event XP',
+    starts: '2026-12-01',
+    ends: '2027-03-02',
+    characters: [
+      'Loxodont',
+      'Forsburn',
+      'Burnette',
+      'Kragg',
+      'Maypul',
+      'Olympia',
+      'Galvan',
+      'La Reina',
+      'Wrastor',
+      'Absa',
+      'Ranno',
+      'Orcane',
+      'Etalus',
+    ],
+  },
+  {
     // Patch 1.7.1 — Mecha Bundle (Zetterburn, Ranno, Gouie), free track
     // (Cyber Forsburn, Cyber Clairen), plus returning Mecha/Ranger/Cyber and
     // Dark Future skins.

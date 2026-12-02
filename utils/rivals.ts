@@ -86,3 +86,45 @@ export function pickWeighted<T>(
   }
   return items[items.length - 1];
 }
+
+// Levels are typed in by hand, so anything that isn't a finite, non-negative
+// number (an emptied input, a negative, a stray decimal) settles to a whole
+// level instead of leaking NaN into the weights.
+export function sanitizeLevel(level: unknown): number {
+  const n = Number(level);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
+export interface RosterChar {
+  type: string;
+  name: string;
+  level: number;
+  enabled: boolean;
+}
+
+// Folds a saved roster into the current defaults by name. The defaults decide
+// who is on the roster, in what order, and with which element, so a new
+// character slots in with default values and a removed one is dropped, while
+// everyone else keeps their saved level and enabled flag. Returns null when the
+// save isn't a usable list, so the caller keeps its defaults.
+export function mergeSavedRoster<T extends RosterChar>(defaults: T[], saved: unknown): T[] | null {
+  if (!Array.isArray(saved)) return null;
+
+  const savedByName = new Map<string, Record<string, unknown>>();
+  for (const entry of saved) {
+    if (entry && typeof entry === 'object' && typeof entry.name === 'string') {
+      savedByName.set(entry.name, entry);
+    }
+  }
+
+  return defaults.map((char) => {
+    const entry = savedByName.get(char.name);
+    if (!entry) return char;
+    return {
+      ...char,
+      level: sanitizeLevel(entry.level),
+      // Saves that predate the enabled toggle have no flag: treat them as on
+      enabled: typeof entry.enabled === 'boolean' ? entry.enabled : true,
+    };
+  });
+}

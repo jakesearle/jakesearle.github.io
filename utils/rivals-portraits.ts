@@ -29,6 +29,7 @@ export const PORTRAIT_OFFSETS: Record<string, number> = {
   Clairen: 0,
   Loxodont: -30,
   Forsburn: -10,
+  Burnette: 0,
   Kragg: 0,
   Maypul: -8,
   Olympia: 8,

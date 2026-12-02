@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { computeScaledWeights, pickWeighted, sortForDisplay, WEIGHT_SCALE } from './rivals';
+import {
+  computeScaledWeights,
+  mergeSavedRoster,
+  pickWeighted,
+  sanitizeLevel,
+  sortForDisplay,
+  WEIGHT_SCALE,
+} from './rivals';
 
 function percents(weights: number[]): number[] {
   const total = weights.reduce((a, b) => a + b, 0);
@@ -201,5 +208,75 @@ describe('sortForDisplay', () => {
 
   it('handles an empty roster', () => {
     expect(sortForDisplay([], 'desc', true)).toEqual([]);
+  });
+});
+
+describe('sanitizeLevel', () => {
+  it('keeps whole non-negative levels', () => {
+    expect(sanitizeLevel(0)).toBe(0);
+    expect(sanitizeLevel(42)).toBe(42);
+  });
+
+  it('settles bad input to a whole level', () => {
+    expect(sanitizeLevel('')).toBe(0);
+    expect(sanitizeLevel(-3)).toBe(0);
+    expect(sanitizeLevel(NaN)).toBe(0);
+    expect(sanitizeLevel(undefined)).toBe(0);
+    expect(sanitizeLevel(7.9)).toBe(7);
+    expect(sanitizeLevel('12')).toBe(12);
+  });
+});
+
+describe('mergeSavedRoster', () => {
+  const defaults = [
+    { type: 'fire', name: 'Zetterburn', level: 0, enabled: true },
+    { type: 'fire', name: 'Burnette', level: 0, enabled: true },
+    { type: 'water', name: 'Ranno', level: 0, enabled: true },
+  ];
+
+  it('keeps saved levels and adds new characters with defaults', () => {
+    const saved = [
+      { type: 'fire', name: 'Zetterburn', level: 12, enabled: false },
+      { type: 'water', name: 'Ranno', level: 5, enabled: true },
+    ];
+    expect(mergeSavedRoster(defaults, saved)).toEqual([
+      { type: 'fire', name: 'Zetterburn', level: 12, enabled: false },
+      { type: 'fire', name: 'Burnette', level: 0, enabled: true },
+      { type: 'water', name: 'Ranno', level: 5, enabled: true },
+    ]);
+  });
+
+  it('drops characters that are no longer on the roster', () => {
+    const saved = [{ type: 'air', name: 'Retired', level: 99, enabled: true }];
+    expect(mergeSavedRoster(defaults, saved)?.map((c) => c.name)).toEqual([
+      'Zetterburn',
+      'Burnette',
+      'Ranno',
+    ]);
+  });
+
+  it('takes type and order from the defaults, not the save', () => {
+    const saved = [
+      { type: 'earth', name: 'Ranno', level: 1, enabled: true },
+      { type: 'earth', name: 'Zetterburn', level: 2, enabled: true },
+    ];
+    const merged = mergeSavedRoster(defaults, saved)!;
+    expect(merged.map((c) => c.name)).toEqual(['Zetterburn', 'Burnette', 'Ranno']);
+    expect(merged.map((c) => c.type)).toEqual(['fire', 'fire', 'water']);
+  });
+
+  it('backfills enabled and repairs bad levels', () => {
+    const saved = [{ name: 'Zetterburn', level: '' }];
+    expect(mergeSavedRoster(defaults, saved)![0]).toMatchObject({ level: 0, enabled: true });
+  });
+
+  it('rejects a save that is not a list', () => {
+    expect(mergeSavedRoster(defaults, { name: 'Zetterburn' })).toBeNull();
+    expect(mergeSavedRoster(defaults, null)).toBeNull();
+  });
+
+  it('ignores junk entries', () => {
+    const saved = [null, 4, { level: 9 }, { name: 'Ranno', level: 3, enabled: true }];
+    expect(mergeSavedRoster(defaults, saved)![2].level).toBe(3);
   });
 });
