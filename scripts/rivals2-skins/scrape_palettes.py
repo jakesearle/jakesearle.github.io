@@ -6,8 +6,8 @@ the wiki; pass --refresh to fetch them again.
 
     .venv/bin/python scripts/rivals2-skins/scrape_palettes.py [--refresh] [--summary FILE]
 
-Runs weekly in CI (.github/workflows/refresh-palettes.yml), so it's careful
-about what it writes:
+Runs weekly unattended (weekly-refresh.sh, on a Mac: the wiki blocks GitHub's
+servers), so it's careful about what it writes:
 - When only the date would change, the file is left as it is, so `git diff`
   stays empty and nothing is committed.
 - If characters or skins disappear, it stops without writing: that is far more

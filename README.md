@@ -70,10 +70,14 @@ SKIP_PII_CHECK=1 git push ...      # or git push --no-verify
 
 The Rivals 2 Alt Palette Tracker's data (`rivals/palettes/palettes.json`) is
 scraped from dragdown.wiki by `scripts/rivals2-skins/scrape_palettes.py`.
-`.github/workflows/refresh-palettes.yml` re-runs it every Friday (or on demand
-from the Actions tab), commits only when skins or palettes change, and then
-starts a deploy. It stops without writing if characters or skins go missing,
-which usually means the wiki's layout changed.
+It re-runs every Friday on Jake's Mac, not in GitHub Actions, because the
+wiki's Cloudflare front blocks GitHub's servers.
+`scripts/rivals2-skins/weekly-refresh.sh` scrapes in its own clone of the
+repo, runs the tests against the new data, and commits and pushes to `main`
+(which deploys) only when skins or palettes change. It stops without writing
+if characters or skins go missing, which usually means the wiki's layout
+changed. `scripts/rivals2-skins/install-weekly-refresh.sh` installs it as a
+launchd job; its log is `~/Library/Logs/roa2-palette-refresh.log`.
 
 CI runs lint, typecheck, and tests before building — see
 `.github/workflows/deploy.yml`.
