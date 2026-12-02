@@ -87,4 +87,11 @@ so each page only ships the widgets it renders.
 
 ## RoA2 Character Portraits
 
-- Snag latest version from [presskit](https://www.rivals2.com/presskit)
+- Snag latest version from [presskit](https://www.rivals2.com/presskit) (Character Renders → `<Name>-2D.png`)
+- The raw renders are 2–6k px and several MB each, but the cards only show them at a few hundred px,
+  so shrink them to 800px WebP before adding them to `public/images/`:
+
+  ```bash
+  sips -Z 800 Burnette-2D.png --out /tmp/Burnette-2D.png
+  cwebp -q 85 -alpha_q 90 -metadata none /tmp/Burnette-2D.png -o public/images/Burnette-2D.webp
+  ```

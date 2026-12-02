@@ -319,9 +319,10 @@ onUnmounted(() => {
 
 const cardRefs = ref({});
 
-// Presskit renders are named like "LaReina-2D.png"
+// Presskit renders, shrunk to 800px WebP and named like "LaReina-2D.webp".
+// See "RoA2 Character Portraits" in the README for how to add one.
 function portraitUrl(char) {
-  return `url(/images/${char.name.replace(/ /g, '')}-2D.png)`;
+  return `url(/images/${char.name.replace(/ /g, '')}-2D.webp)`;
 }
 
 // Framing lives in utils/rivals-portraits so the per-character offsets are one
