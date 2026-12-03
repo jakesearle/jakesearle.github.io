@@ -348,8 +348,10 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
             :title="t.character"
           />
           <img class="want-img" :src="a.palette.image" alt="" loading="lazy" />
-          <span class="want-palette">{{ a.palette.name }}</span>
-          <span class="want-skin">{{ t.character }} · {{ t.skin.name }}</span>
+          <!-- "Pink Leopard"; the stock icon already names the character. -->
+          <span class="want-palette">{{
+            t.skin.name === 'Default' ? a.palette.name : `${a.palette.name} ${t.skin.name}`
+          }}</span>
           <span class="want-foot">
             <button
               type="button"
@@ -755,11 +757,6 @@ button.secondary:hover {
 
 .want-palette {
   font-weight: 600;
-}
-
-.want-skin {
-  font-size: 12px;
-  color: var(--vp-c-text-2);
 }
 
 /* Pinned to the bottom so the buttons line up across a row of cards. */
