@@ -16,7 +16,7 @@ export interface SegmentedOption<V> {
 
 withDefaults(
   defineProps<{
-    options: SegmentedOption<T>[];
+    options: readonly SegmentedOption<T>[];
     size?: 'sm' | 'md';
     /** Stretch to the container's width, options sharing it equally. */
     block?: boolean;

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import data from '../../rivals/palettes/palettes.json';
-import { UiButton, UiCheckbox, UiInput } from '../ui';
+import { UiBadge, UiButton, UiCheckbox, UiInput, UiTabs } from '../ui';
+
+// Rarity badge colors: blue for Rare, purple for Epic, gray for the rest.
+const RARITY_TONE: Record<string, 'info' | 'purple'> = { Rare: 'info', Epic: 'purple' };
 import {
   exportOwned,
   importOwned,
@@ -249,21 +252,12 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
 <template>
   <div class="tracker">
     <div class="controls">
-      <div class="tabs" role="tablist" aria-label="Tracker sections">
-        <button
-          v-for="t in TABS"
-          :id="`tab-${t.id}`"
-          :key="t.id"
-          type="button"
-          role="tab"
-          :aria-selected="tab === t.id"
-          :aria-controls="`panel-${t.id}`"
-          @click="tab = t.id"
-        >
+      <UiTabs v-model="tab" :tabs="TABS" id-prefix="" aria-label="Tracker sections">
+        <template #tab="{ tab: t }">
           {{ t.label }}
           <span v-if="t.id === 'lookout' && anyFresh" class="new-dot" title="New palettes" />
-        </button>
-      </div>
+        </template>
+      </UiTabs>
 
       <template v-if="tab !== 'settings'">
         <div class="pills" role="group" aria-label="Character">
@@ -316,9 +310,9 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
       aria-labelledby="tab-lookout"
     >
       <p v-if="anyFresh" class="fresh-note">
-        <span class="new-tag">New</span>
+        <UiBadge tone="brand" variant="solid" caps>New</UiBadge>
         Coin Shop palettes have been added since you last checked.
-        <button type="button" class="link-button" @click="markAllSeen">Mark all as seen</button>
+        <UiButton variant="link" @click="markAllSeen">Mark all as seen</UiButton>
       </p>
 
       <div v-if="!lookoutAll.length" class="empty-state">
@@ -335,7 +329,9 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
       <!-- One flat grid: per-character headings left most rows nearly empty. -->
       <div class="want-grid">
         <article v-for="{ key, t, a } in lookoutCards" :key="key" class="want">
-          <span v-if="fresh[a.key]" class="new-tag want-new">New</span>
+          <UiBadge v-if="fresh[a.key]" class="want-new" tone="brand" variant="solid" caps>
+            New
+          </UiBadge>
           <img
             class="stock want-char"
             :src="icons[t.character]"
@@ -393,9 +389,14 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
               <span class="skin-text">
                 <span class="skin-name">
                   {{ t.skin.name }}
-                  <span v-if="t.skin.rarity" class="tag" :class="t.skin.rarity.toLowerCase()">
+                  <UiBadge
+                    v-if="t.skin.rarity"
+                    variant="outline"
+                    caps
+                    :tone="RARITY_TONE[t.skin.rarity] ?? 'neutral'"
+                  >
                     {{ t.skin.rarity }}
-                  </span>
+                  </UiBadge>
                 </span>
                 <span class="skin-unlock">
                   {{ shortUnlock(t.base.unlock) }}
@@ -416,7 +417,9 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
                 >
                   <img :src="a.palette.image" alt="" loading="lazy" />
                   <span class="alt-name">{{ a.palette.name }}</span>
-                  <span v-if="fresh[a.key]" class="new-tag alt-new">New</span>
+                  <UiBadge v-if="fresh[a.key]" class="alt-new" tone="brand" variant="solid" caps>
+                    New
+                  </UiBadge>
                   <span v-if="bought[a.key]" class="alt-check" aria-hidden="true">✓</span>
                 </button>
               </li>
@@ -439,14 +442,9 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
         <p class="muted">{{ m.hint }}</p>
         <p v-if="macroStatus?.id === m.id" class="status" role="status">
           {{ macroStatus.text }}
-          <button
-            v-if="beforeMacro?.id === m.id"
-            type="button"
-            class="link-button"
-            @click="undoMacro"
-          >
+          <UiButton v-if="beforeMacro?.id === m.id" variant="link" @click="undoMacro">
             Undo
-          </button>
+          </UiButton>
         </p>
       </div>
 
@@ -471,14 +469,9 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
         </p>
         <p v-if="macroStatus?.id === 'import'" class="status" role="status">
           {{ macroStatus.text }}
-          <button
-            v-if="beforeMacro?.id === 'import'"
-            type="button"
-            class="link-button"
-            @click="undoMacro"
-          >
+          <UiButton v-if="beforeMacro?.id === 'import'" variant="link" @click="undoMacro">
             Undo
-          </button>
+          </UiButton>
         </p>
       </div>
     </section>
@@ -513,34 +506,6 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
     top: var(--vp-nav-height, 64px);
     z-index: 5;
   }
-}
-
-.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-
-.tabs button {
-  position: relative;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  padding: 8px 14px;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--vp-c-text-2);
-}
-
-.tabs button:hover {
-  color: var(--vp-c-text-1);
-}
-
-.tabs button[aria-selected='true'] {
-  color: var(--vp-c-brand-1);
-  border-bottom-color: var(--vp-c-brand-1);
 }
 
 .new-dot {
@@ -605,42 +570,6 @@ img.stock {
 
 .note {
   font-size: 13px;
-}
-
-.tag {
-  display: inline-block;
-  padding: 0 5px;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 16px;
-  text-transform: uppercase;
-  color: var(--vp-c-text-2);
-}
-
-.tag.rare {
-  color: #3b6fe0;
-}
-
-.tag.epic {
-  color: #b44fc0;
-}
-
-.dark .tag.rare {
-  color: #7fa6ff;
-}
-
-.dark .tag.epic {
-  color: #e08fe7;
-}
-
-.link-button {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--vp-c-brand-1);
-  text-decoration: underline;
 }
 
 /* ── Look out for ─────────────────────────────────────────── */
@@ -932,24 +861,6 @@ ul.alts li {
   gap: 8px;
   align-items: center;
   color: var(--vp-c-text-1);
-}
-
-/* ── "New" badges ─────────────────────────────────────────── */
-.new-tag {
-  display: inline-block;
-  padding: 0 5px;
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 16px;
-  text-transform: uppercase;
-  color: var(--vp-c-white);
-  background: var(--vp-c-brand-1);
-}
-
-.dark .new-tag {
-  background: var(--vp-c-brand-3);
 }
 
 .credit {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { UiButton, UiField, UiInput, UiTextarea } from '../ui';
+import { UiButton, UiDisclosure, UiField, UiInput, UiTextarea } from '../ui';
 import {
   UNKNOWN,
   FILLED,
@@ -242,9 +242,7 @@ function lineIsFull(kind: 'row' | 'col', index: number): boolean {
 
 <template>
   <div class="nono-wrap" @mouseup="endPaint" @mouseleave="endPaint">
-    <details class="config-panel" open>
-      <summary>Puzzle</summary>
-
+    <UiDisclosure class="config-panel" summary="Puzzle" open>
       <div class="config-grid">
         <UiField label="Rows">
           <UiInput v-model.number="rows" type="number" min="1" max="40" />
@@ -281,10 +279,10 @@ function lineIsFull(kind: 'row' | 'col', index: number): boolean {
         </div>
       </div>
 
-      <div class="button-row">
+      <div>
         <UiButton size="sm" @click="loadSample">Load sample</UiButton>
       </div>
-    </details>
+    </UiDisclosure>
 
     <div class="button-row main-actions">
       <UiButton variant="primary" @click="applyBest">Solve next line</UiButton>
@@ -405,45 +403,16 @@ function lineIsFull(kind: 'row' | 'col', index: number): boolean {
 
 /* Config panel */
 .config-panel {
-  border: 1px solid var(--vp-c-divider, #e2e2e2);
-  border-radius: var(--ui-radius-lg);
-  background: var(--vp-c-bg-soft);
-  padding: 0;
   margin-bottom: 1.25rem;
-}
-
-.config-panel summary {
-  padding: 0.6rem 1rem;
-  cursor: pointer;
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--vp-c-text-1, #213547);
-  list-style: none;
-}
-
-.config-panel summary::before {
-  content: '▶ ';
-  font-size: 10px;
-  opacity: 0.6;
-}
-
-.config-panel[open] summary::before {
-  content: '▼ ';
-}
-
-.config-panel[open] summary {
-  border-bottom: 1px solid var(--vp-c-divider, #e2e2e2);
 }
 
 .config-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
-  padding: 1rem;
 }
 
 .problems {
-  margin: 0 1rem 1rem;
   padding: 0.6rem 0.8rem;
   border-radius: 6px;
   font-size: 13px;
@@ -455,7 +424,6 @@ function lineIsFull(kind: 'row' | 'col', index: number): boolean {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  padding: 0 1rem 1rem;
 }
 
 .main-actions {

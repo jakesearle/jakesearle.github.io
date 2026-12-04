@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { UiButton, UiField, UiInput } from '../ui';
+import { UiButton, UiDialog, UiField, UiInput } from '../ui';
 
 type WeatherType = 'sunny' | 'cloudy' | 'rainy' | 'snowy' | 'windy';
 type ChunkStatus = 'good' | 'ok' | 'bad';
@@ -445,10 +445,9 @@ const applySettings = () => {
   fetchForecast();
 };
 
+// Escape while the settings dialog is open belongs to the dialog.
 const onKeydown = (e: KeyboardEvent) => {
-  if (e.key !== 'Escape') return;
-  if (showSettings.value) showSettings.value = false;
-  else selected.value = null;
+  if (e.key === 'Escape' && !showSettings.value) selected.value = null;
 };
 
 onMounted(() => {
@@ -498,48 +497,38 @@ onUnmounted(() => {
       </UiButton>
     </div>
 
-    <div v-if="showSettings" class="settings-popup">
-      <div class="settings-content">
-        <div class="settings-header">
-          <h3>Settings</h3>
-          <UiButton variant="ghost" icon aria-label="Close" @click="showSettings = false">
-            <span class="close-x" aria-hidden="true">×</span>
-          </UiButton>
-        </div>
-        <div class="settings-body">
-          <UiField
-            class="setting-item"
-            label="Zip code"
-            hint="Used to look up your local weather and sunrise/sunset times"
-          >
-            <UiInput
-              v-model="settings.zip"
-              type="text"
-              inputmode="numeric"
-              maxlength="5"
-              style="width: 6rem"
-            />
-          </UiField>
-          <UiField
-            class="setting-item"
-            label="Earliest walk time"
-            hint="The timeline starts here, even if the sun's up earlier"
-          >
-            <UiInput v-model="settings.earliestWalk" type="time" style="width: 8rem" />
-          </UiField>
-          <UiField
-            class="setting-item"
-            label="Latest walk time"
-            hint="The timeline ends here, even if the sun's still up"
-          >
-            <UiInput v-model="settings.latestWalk" type="time" style="width: 8rem" />
-          </UiField>
-          <UiButton variant="primary" block @click="applySettings">
-            Save &amp; refresh forecast
-          </UiButton>
-        </div>
-      </div>
-    </div>
+    <UiDialog v-model="showSettings" title="Settings">
+      <UiField
+        class="setting-item"
+        label="Zip code"
+        hint="Used to look up your local weather and sunrise/sunset times"
+      >
+        <UiInput
+          v-model="settings.zip"
+          type="text"
+          inputmode="numeric"
+          maxlength="5"
+          style="width: 6rem"
+        />
+      </UiField>
+      <UiField
+        class="setting-item"
+        label="Earliest walk time"
+        hint="The timeline starts here, even if the sun's up earlier"
+      >
+        <UiInput v-model="settings.earliestWalk" type="time" style="width: 8rem" />
+      </UiField>
+      <UiField
+        class="setting-item"
+        label="Latest walk time"
+        hint="The timeline ends here, even if the sun's still up"
+      >
+        <UiInput v-model="settings.latestWalk" type="time" style="width: 8rem" />
+      </UiField>
+      <UiButton variant="primary" block @click="applySettings">
+        Save &amp; refresh forecast
+      </UiButton>
+    </UiDialog>
 
     <div v-if="error" class="error-banner">
       {{ error }}
@@ -722,58 +711,6 @@ onUnmounted(() => {
   margin: 0.125rem 0 0 0;
   font-size: 0.8125rem;
   color: var(--vp-c-text-3);
-}
-
-.settings-popup {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.settings-content {
-  background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: var(--ui-radius-lg);
-  width: 90%;
-  max-width: 500px;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.3);
-}
-
-.settings-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-
-.settings-header h3 {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-}
-
-.close-x {
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.settings-body {
-  padding: 1.25rem;
-  overflow-y: auto;
-  flex: 1;
 }
 
 .setting-item {

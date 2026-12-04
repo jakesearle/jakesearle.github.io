@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
 import { withBase } from 'vitepress';
-import { UiButton, UiCheckbox, UiInput } from '../ui';
+import { UiBadge, UiButton, UiCheckbox, UiDialog, UiInput } from '../ui';
 import { type ImpeccableYarn } from '../../utils/impeccable-yarns';
 import {
   bobbinStitchCounts,
@@ -508,123 +508,113 @@ const printPage = () => {
       Couldn't save to this browser's storage, so progress will be lost on reload.
     </p>
 
-    <div v-if="showSettings" class="settings-popup">
-      <div class="settings-content">
-        <div class="settings-header">
-          <h3>Settings</h3>
-          <UiButton variant="ghost" icon aria-label="Close" @click="showSettings = false">
-            <span class="close-x" aria-hidden="true">×</span>
-          </UiButton>
+    <UiDialog v-model="showSettings" title="Settings">
+      <div class="setting-item">
+        <label for="gauge">Gauge (in./st.)</label>
+        <div class="setting-control">
+          <UiInput
+            id="gauge"
+            v-model.number="gauge"
+            size="sm"
+            type="number"
+            min="0.1"
+            max="10"
+            step="0.1"
+          />
         </div>
-        <div class="settings-body">
-          <div class="setting-item">
-            <label for="gauge">Gauge (in./st.)</label>
-            <div class="setting-control">
-              <UiInput
-                id="gauge"
-                v-model.number="gauge"
-                size="sm"
-                type="number"
-                min="0.1"
-                max="10"
-                step="0.1"
-              />
-            </div>
-            <p class="setting-description">Inches of yarn consumed per stitch</p>
-          </div>
-          <div class="setting-item">
-            <label for="error-margin">Error Margin (multiplier)</label>
-            <div class="setting-control">
-              <UiInput
-                id="error-margin"
-                v-model.number="errorMargin"
-                size="sm"
-                type="number"
-                min="1"
-                max="2"
-                step="0.05"
-              />
-            </div>
-            <p class="setting-description">
-              Multiplier applied to stitch yarn estimate to account for tension variation (e.g. 1.1
-              = 10% extra)
-            </p>
-          </div>
-          <div class="setting-item">
-            <label for="head-length">Head Length (in.)</label>
-            <div class="setting-control">
-              <UiInput
-                id="head-length"
-                v-model.number="headLength"
-                size="sm"
-                type="number"
-                min="0"
-                max="50"
-                step="0.5"
-              />
-            </div>
-            <p class="setting-description">Yarn left at the start of the bobbin</p>
-          </div>
-          <div class="setting-item">
-            <label for="tail-length">Tail Length (in.)</label>
-            <div class="setting-control">
-              <UiInput
-                id="tail-length"
-                v-model.number="tailLength"
-                size="sm"
-                type="number"
-                min="0"
-                max="50"
-                step="0.5"
-              />
-            </div>
-            <p class="setting-description">Yarn left at the end of the bobbin</p>
-          </div>
-          <div class="setting-item">
-            <label>User Height</label>
-            <div class="setting-control">
-              <UiInput
-                v-model.number="heightFeet"
-                size="sm"
-                type="number"
-                min="0"
-                max="8"
-                style="width: 3rem"
-              />
-              <span style="margin: 0 0.25rem">ft.</span>
-              <UiInput
-                v-model.number="heightInches"
-                size="sm"
-                type="number"
-                min="0"
-                max="11"
-                style="width: 3rem"
-              />
-              <span style="margin: 0 0.25rem">in.</span>
-            </div>
-            <p class="setting-description">Your height for body-based measurements</p>
-          </div>
-          <div class="setting-item body-measurements">
-            <div class="measurement-row">
-              <a href="https://en.wikipedia.org/wiki/Fathom" target="_blank" rel="noopener">
-                Fathom (Wingspan)
-              </a>
-              <span>{{ fathom }} in.</span>
-            </div>
-            <div class="measurement-row">
-              <a href="https://en.wikipedia.org/wiki/Cubit" target="_blank" rel="noopener">Cubit</a>
-              <span>{{ cubit }} in.</span>
-            </div>
-            <div class="measurement-row">
-              <a href="https://en.wikipedia.org/wiki/Hand_(unit)" target="_blank" rel="noopener">
-                Palm
-              </a>
-              <span>{{ palm }} in.</span>
-            </div>
-          </div>
+        <p class="setting-description">Inches of yarn consumed per stitch</p>
+      </div>
+      <div class="setting-item">
+        <label for="error-margin">Error Margin (multiplier)</label>
+        <div class="setting-control">
+          <UiInput
+            id="error-margin"
+            v-model.number="errorMargin"
+            size="sm"
+            type="number"
+            min="1"
+            max="2"
+            step="0.05"
+          />
+        </div>
+        <p class="setting-description">
+          Multiplier applied to stitch yarn estimate to account for tension variation (e.g. 1.1 =
+          10% extra)
+        </p>
+      </div>
+      <div class="setting-item">
+        <label for="head-length">Head Length (in.)</label>
+        <div class="setting-control">
+          <UiInput
+            id="head-length"
+            v-model.number="headLength"
+            size="sm"
+            type="number"
+            min="0"
+            max="50"
+            step="0.5"
+          />
+        </div>
+        <p class="setting-description">Yarn left at the start of the bobbin</p>
+      </div>
+      <div class="setting-item">
+        <label for="tail-length">Tail Length (in.)</label>
+        <div class="setting-control">
+          <UiInput
+            id="tail-length"
+            v-model.number="tailLength"
+            size="sm"
+            type="number"
+            min="0"
+            max="50"
+            step="0.5"
+          />
+        </div>
+        <p class="setting-description">Yarn left at the end of the bobbin</p>
+      </div>
+      <div class="setting-item">
+        <label>User Height</label>
+        <div class="setting-control">
+          <UiInput
+            v-model.number="heightFeet"
+            size="sm"
+            type="number"
+            min="0"
+            max="8"
+            style="width: 3rem"
+          />
+          <span style="margin: 0 0.25rem">ft.</span>
+          <UiInput
+            v-model.number="heightInches"
+            size="sm"
+            type="number"
+            min="0"
+            max="11"
+            style="width: 3rem"
+          />
+          <span style="margin: 0 0.25rem">in.</span>
+        </div>
+        <p class="setting-description">Your height for body-based measurements</p>
+      </div>
+      <div class="setting-item body-measurements">
+        <div class="measurement-row">
+          <a href="https://en.wikipedia.org/wiki/Fathom" target="_blank" rel="noopener">
+            Fathom (Wingspan)
+          </a>
+          <span>{{ fathom }} in.</span>
+        </div>
+        <div class="measurement-row">
+          <a href="https://en.wikipedia.org/wiki/Cubit" target="_blank" rel="noopener">Cubit</a>
+          <span>{{ cubit }} in.</span>
+        </div>
+        <div class="measurement-row">
+          <a href="https://en.wikipedia.org/wiki/Hand_(unit)" target="_blank" rel="noopener">
+            Palm
+          </a>
+          <span>{{ palm }} in.</span>
         </div>
       </div>
-    </div>
+    </UiDialog>
 
     <div v-if="gridData.length > 0" class="pattern-grid-container">
       <div class="pattern-grid">
@@ -729,13 +719,14 @@ const printPage = () => {
               <div class="bobbin-name bobbin-name-link" @click="scrollToColor(bobbin.color)">
                 {{ bobbin.name }}
               </div>
-              <span
+              <UiBadge
                 v-if="skeinBobbinIds.has(bobbin.id)"
-                class="skein-badge"
+                tone="brand"
+                variant="outline"
                 title="Longest bobbin of this color: work it straight from the skein"
               >
                 Skein
-              </span>
+              </UiBadge>
             </div>
             <div class="bobbin-body-measurements">
               {{ bobbin.bodyMeasurements }}
@@ -813,62 +804,6 @@ const printPage = () => {
   .controls {
     display: none;
   }
-
-  .settings-popup {
-    display: none;
-  }
-}
-
-.settings-popup {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.settings-content {
-  background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: var(--ui-radius-lg);
-  width: 90%;
-  max-width: 500px;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.3);
-}
-
-.settings-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-
-.settings-header h3 {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-}
-
-.close-x {
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.settings-body {
-  padding: 1.25rem;
-  overflow-y: auto;
-  flex: 1;
 }
 
 .setting-item {
@@ -1156,16 +1091,6 @@ const printPage = () => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.skein-badge {
-  padding: 0.0625rem 0.375rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: var(--vp-c-brand-1);
-  border: 1px solid var(--vp-c-brand-1);
-  border-radius: 0.625rem;
-  white-space: nowrap;
 }
 
 .skein-link {

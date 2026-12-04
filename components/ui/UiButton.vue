@@ -6,12 +6,13 @@
  *   <UiButton variant="primary" @click="save">Save</UiButton>
  *   <UiButton size="sm" :pressed="showGrid" @click="showGrid = !showGrid">Grid</UiButton>
  *   <UiButton icon aria-label="Settings">⚙</UiButton>
+ *   <UiButton variant="link" @click="undo">Undo</UiButton>   (inline, reads as a link)
  */
 import { ref } from 'vue';
 
 withDefaults(
   defineProps<{
-    variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+    variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'link';
     size?: 'sm' | 'md' | 'lg';
     /** Toggle buttons: sets aria-pressed and the "on" look. Leave unset for plain buttons. */
     pressed?: boolean;
@@ -158,8 +159,31 @@ defineExpose({ focus: () => el.value?.focus() });
   background-color: var(--vp-c-danger-2);
 }
 
+/* Link: inline text that acts like a button, for small actions in prose. */
+.ui-btn--link {
+  height: auto;
+  padding: 0;
+  font-size: inherit;
+  color: var(--vp-c-brand-1);
+  background: none;
+  border-radius: 2px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  vertical-align: baseline;
+}
+
+.ui-btn--link:hover:not(:disabled) {
+  color: var(--vp-c-brand-2);
+  text-decoration-thickness: 2px;
+}
+
+.ui-btn--link:active:not(:disabled) {
+  transform: none;
+}
+
 /* Toggle "on" state */
-.ui-btn.is-pressed:not(.ui-btn--primary):not(.ui-btn--danger) {
+.ui-btn.is-pressed:not(.ui-btn--primary):not(.ui-btn--danger):not(.ui-btn--link) {
   color: var(--vp-c-brand-1);
   background-color: var(--vp-c-brand-soft);
   border-color: color-mix(in srgb, var(--vp-c-brand-1) 45%, transparent);

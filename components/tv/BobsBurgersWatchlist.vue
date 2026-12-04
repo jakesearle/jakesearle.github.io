@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { UiCheckbox, UiInput, UiSegmented } from '../ui';
+import { UiBadge, UiCheckbox, UiDisclosure, UiInput, UiSegmented } from '../ui';
 import data from '../../tv/bobs-burgers/watchlist.json';
 import {
   ADAPTED_FROM_LABEL,
@@ -176,12 +176,14 @@ const heuristicsNote =
           <img v-if="t.poster" :src="t.poster" alt="" loading="lazy" />
           <div>
             <div class="t-title">
-              <span v-if="t.type === 'tv'" class="tag" title="TV show">TV</span>
+              <UiBadge v-if="t.type === 'tv'" variant="outline" title="TV show">TV</UiBadge>
               <a v-if="t.tmdb" :href="t.tmdb" target="_blank" rel="noopener">{{ t.title }}</a>
               <template v-else>{{ t.title }}</template>
               <span v-if="t.year" class="muted">({{ t.year }})</span>
-              <span v-if="t.adaptedFrom" class="tag">{{ ADAPTED_FROM_LABEL[t.adaptedFrom] }}</span>
-              <span v-if="t.major" class="badge">must-watch</span>
+              <UiBadge v-if="t.adaptedFrom" variant="outline">
+                {{ ADAPTED_FROM_LABEL[t.adaptedFrom] }}
+              </UiBadge>
+              <UiBadge v-if="t.major" tone="brand" caps>must-watch</UiBadge>
               <a
                 class="watch"
                 :href="justWatchUrl(t.title)"
@@ -198,11 +200,15 @@ const heuristicsNote =
       </ul>
       <p v-else class="muted none">{{ noneLabel }}</p>
 
-      <details v-if="!watchlist.tmdbVerified && ep.maybes.length && !filter.mustWatchOnly">
-        <summary>
+      <UiDisclosure
+        v-if="!watchlist.tmdbVerified && ep.maybes.length && !filter.mustWatchOnly"
+        variant="plain"
+        class="maybes-disc"
+      >
+        <template #summary>
           {{ ep.maybes.length }} other mention{{ ep.maybes.length > 1 ? 's' : '' }} (unsure what
           they are)
-        </summary>
+        </template>
         <ul class="maybes">
           <li v-for="g in groupMaybes(ep.maybes)" :key="g.context">
             <template v-for="(seg, i) in highlightSegments(g.context, g.titles)" :key="i">
@@ -211,7 +217,7 @@ const heuristicsNote =
             </template>
           </li>
         </ul>
-      </details>
+      </UiDisclosure>
     </article>
 
     <p class="muted credit">
@@ -352,31 +358,6 @@ ul.titles img {
   font-weight: 400;
 }
 
-.tag {
-  display: inline-block;
-  padding: 0 5px;
-  border: 1px solid var(--vp-c-text-3);
-  border-radius: 4px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 16px;
-  color: var(--vp-c-text-2);
-}
-
-.badge {
-  display: inline-block;
-  padding: 0 6px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  vertical-align: 1px;
-  background: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-1);
-}
-
 .watch {
   margin-left: auto;
   font-size: 12px;
@@ -411,14 +392,10 @@ li.seen .context {
   font-size: 13px;
 }
 
-details {
+.maybes-disc {
   margin-top: 6px;
   font-size: 13px;
   color: var(--vp-c-text-2);
-}
-
-details summary {
-  cursor: pointer;
 }
 
 ul.maybes {

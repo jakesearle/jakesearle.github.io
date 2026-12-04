@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watchEffect } from 'vue';
 import { useRouter, withBase } from 'vitepress';
-import { UiButton, UiCheckbox, UiInput, UiSlider } from '../ui';
+import { UiButton, UiCheckbox, UiDialog, UiDisclosure, UiInput, UiSlider } from '../ui';
 import {
   impeccableYarns,
   sortYarnsByColor,
@@ -636,7 +636,7 @@ const yarnToRgba = (yarn: { hex: string }) => {
             }}
             <template v-if="activeEdits.length > 0">
               · {{ activeEdits.length }} edited
-              <button type="button" class="link-btn" @click="stitchEdits = new Map()">Reset</button>
+              <UiButton variant="link" @click="stitchEdits = new Map()">Reset</UiButton>
             </template>
           </p>
         </div>
@@ -699,70 +699,56 @@ const yarnToRgba = (yarn: { hex: string }) => {
       </div>
     </div>
 
-    <details v-if="gridData.length > 0" class="yarns-details">
-      <summary>Available yarn colors ({{ impeccableYarns.length }})</summary>
+    <UiDisclosure
+      v-if="gridData.length > 0"
+      variant="plain"
+      class="yarns-details"
+      :summary="`Available yarn colors (${impeccableYarns.length})`"
+    >
       <div class="yarn-palette">
         <div v-for="yarn in yarnsByColor" :key="yarn.name" class="yarn-chip" :title="yarn.name">
           <div class="yarn-chip-swatch" :style="{ backgroundColor: yarn.hex }" />
           <span class="yarn-chip-name">{{ yarn.name }}</span>
         </div>
       </div>
-    </details>
+    </UiDisclosure>
 
-    <div v-if="editTarget !== null" class="settings-popup" @click.self="editTarget = null">
-      <div class="settings-content swap-content">
-        <div class="settings-header">
-          <h3>Recolor {{ editTargetYarn?.name }} stitch</h3>
-          <UiButton variant="ghost" icon aria-label="Close" @click="editTarget = null">
-            <span class="close-x" aria-hidden="true">×</span>
-          </UiButton>
-        </div>
-        <div class="settings-body">
-          <p v-if="editOptions.length === 0 && !editTargetIsEdited" class="setting-description">
-            No neighboring color would join this stitch to a larger color group.
-          </p>
-          <button
-            v-for="option in editOptions"
-            :key="option.color"
-            class="swap-option"
-            @click="recolorStitch(option.color)"
-          >
-            <span class="swap-option-swatch" :style="{ backgroundColor: option.yarn.hex }" />
-            <span class="palette-name">{{ option.yarn.name }}</span>
-            <span class="palette-color">{{ option.yarn.hex }}</span>
-          </button>
-          <button v-if="editTargetIsEdited" class="swap-option" @click="recolorStitch(null)">
-            <span class="palette-name">Undo edit</span>
-          </button>
-        </div>
-      </div>
-    </div>
+    <UiDialog :model-value="editTarget !== null" size="sm" @update:model-value="editTarget = null">
+      <template #title>Recolor {{ editTargetYarn?.name }} stitch</template>
+      <p v-if="editOptions.length === 0 && !editTargetIsEdited" class="setting-description">
+        No neighboring color would join this stitch to a larger color group.
+      </p>
+      <button
+        v-for="option in editOptions"
+        :key="option.color"
+        class="swap-option"
+        @click="recolorStitch(option.color)"
+      >
+        <span class="swap-option-swatch" :style="{ backgroundColor: option.yarn.hex }" />
+        <span class="palette-name">{{ option.yarn.name }}</span>
+        <span class="palette-color">{{ option.yarn.hex }}</span>
+      </button>
+      <button v-if="editTargetIsEdited" class="swap-option" @click="recolorStitch(null)">
+        <span class="palette-name">Undo edit</span>
+      </button>
+    </UiDialog>
 
-    <div v-if="swapTarget !== null" class="settings-popup" @click.self="swapTarget = null">
-      <div class="settings-content swap-content">
-        <div class="settings-header">
-          <h3>Swap {{ yarnMapping.get(swapTarget)?.name }}</h3>
-          <UiButton variant="ghost" icon aria-label="Close" @click="swapTarget = null">
-            <span class="close-x" aria-hidden="true">×</span>
-          </UiButton>
-        </div>
-        <div class="settings-body">
-          <p v-if="swapCandidates.length === 0" class="setting-description">
-            Every yarn is already in the palette.
-          </p>
-          <button
-            v-for="yarn in swapCandidates"
-            :key="yarn.name"
-            class="swap-option"
-            @click="swapYarn(yarn)"
-          >
-            <span class="swap-option-swatch" :style="{ backgroundColor: yarn.hex }" />
-            <span class="palette-name">{{ yarn.name }}</span>
-            <span class="palette-color">{{ yarn.hex }}</span>
-          </button>
-        </div>
-      </div>
-    </div>
+    <UiDialog :model-value="swapTarget !== null" size="sm" @update:model-value="swapTarget = null">
+      <template #title>Swap {{ yarnMapping.get(swapTarget ?? '')?.name }}</template>
+      <p v-if="swapCandidates.length === 0" class="setting-description">
+        Every yarn is already in the palette.
+      </p>
+      <button
+        v-for="yarn in swapCandidates"
+        :key="yarn.name"
+        class="swap-option"
+        @click="swapYarn(yarn)"
+      >
+        <span class="swap-option-swatch" :style="{ backgroundColor: yarn.hex }" />
+        <span class="palette-name">{{ yarn.name }}</span>
+        <span class="palette-color">{{ yarn.hex }}</span>
+      </button>
+    </UiDialog>
   </div>
 </template>
 
@@ -783,62 +769,6 @@ const yarnToRgba = (yarn: { hex: string }) => {
   .controls {
     display: none;
   }
-
-  .settings-popup {
-    display: none;
-  }
-}
-
-.settings-popup {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.settings-content {
-  background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: var(--ui-radius-lg);
-  width: 90%;
-  max-width: 500px;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.3);
-}
-
-.settings-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-
-.settings-header h3 {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-}
-
-.close-x {
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.settings-body {
-  padding: 1.25rem;
-  overflow-y: auto;
-  flex: 1;
 }
 
 .setting-item {
@@ -1046,10 +976,6 @@ const yarnToRgba = (yarn: { hex: string }) => {
   align-self: flex-start;
 }
 
-.swap-content {
-  max-width: 360px;
-}
-
 .swap-option {
   display: flex;
   align-items: center;
@@ -1115,19 +1041,6 @@ const yarnToRgba = (yarn: { hex: string }) => {
   cursor: pointer;
 }
 
-.link-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  font: inherit;
-  color: var(--vp-c-brand-1);
-  cursor: pointer;
-}
-
-.link-btn:hover {
-  text-decoration: underline;
-}
-
 .maker-settings {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
@@ -1148,11 +1061,9 @@ const yarnToRgba = (yarn: { hex: string }) => {
   border-top: 1px solid var(--vp-c-border);
 }
 
-.yarns-details summary {
-  margin-bottom: 1rem;
+.yarns-details :deep(.ui-disc__summary) {
   font-size: 1.125rem;
   font-weight: 600;
   color: var(--vp-c-text-1);
-  cursor: pointer;
 }
 </style>

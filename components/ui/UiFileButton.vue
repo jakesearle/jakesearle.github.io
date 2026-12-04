@@ -4,10 +4,13 @@
  * `@change` receives the native change event, as on <input type="file">.
  *
  *   <UiFileButton accept="image/*" @change="handleUpload">Choose image</UiFileButton>
+ *
+ * The icon follows `accept`: a photo when it only takes images, an open
+ * folder otherwise. Files are read in the browser, so there's no upload icon.
  */
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     accept?: string;
     multiple?: boolean;
@@ -17,6 +20,15 @@ withDefaults(
     showName?: boolean;
   }>(),
   { accept: undefined, variant: 'secondary', size: 'md', showName: true }
+);
+
+const imagesOnly = computed(
+  () =>
+    !!props.accept &&
+    props.accept.split(',').every((type) => {
+      const t = type.trim().toLowerCase();
+      return t.startsWith('image/') || /^\.(png|jpe?g|gif|webp|svg|avif|bmp)$/.test(t);
+    })
 );
 
 const emit = defineEmits<{ change: [event: Event] }>();
@@ -55,9 +67,15 @@ function onChange(event: Event) {
         stroke-linejoin="round"
         aria-hidden="true"
       >
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <path d="m17 8-5-5-5 5" />
-        <path d="M12 3v12" />
+        <template v-if="imagesOnly">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <circle cx="9" cy="9" r="1.5" />
+          <path d="m21 15-4.5-4.5L6 21" />
+        </template>
+        <path
+          v-else
+          d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"
+        />
       </svg>
       <slot>Choose file</slot>
     </label>

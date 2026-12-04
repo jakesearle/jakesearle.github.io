@@ -7,7 +7,7 @@ import {
   sanitizeLevel,
   sortForDisplay,
 } from '../../utils/rivals';
-import { UiButton, UiCheckbox, UiSelect } from '../ui';
+import { UiButton, UiCheckbox, UiDialog, UiDisclosure, UiSelect } from '../ui';
 import { EVENTS, annotateEvents } from '../../utils/rivals-events';
 import { EYE_LINE, SHOW_EYE_LINE, portraitOffset } from '../../utils/rivals-portraits';
 
@@ -288,34 +288,9 @@ watch([sortMode, invertRatio, unselectedLast], ([sort, invert, unselected]) => {
 });
 
 const showSettings = ref(false);
-const settingsCloseBtn = ref(null);
-let previouslyFocused = null;
-
-function onKeydown(e) {
-  if (e.key === 'Escape' && showSettings.value) showSettings.value = false;
-}
-
-// Move focus into the dialog on open, hand it back on close, and stop the page
-// behind the overlay from scrolling.
-watch(showSettings, async (open) => {
-  if (open) {
-    previouslyFocused = document.activeElement;
-    document.body.style.overflow = 'hidden';
-    await nextTick();
-    settingsCloseBtn.value?.focus();
-  } else {
-    document.body.style.overflow = '';
-    previouslyFocused?.focus?.();
-    previouslyFocused = null;
-  }
-});
-
-onMounted(() => window.addEventListener('keydown', onKeydown));
 
 onUnmounted(() => {
-  window.removeEventListener('keydown', onKeydown);
   clearInterval(flashingInterval);
-  document.body.style.overflow = '';
 });
 
 const cardRefs = ref({});
@@ -429,73 +404,77 @@ async function handleTab(char, index, event) {
     </UiButton>
   </div>
 
-  <div v-if="showSettings" class="settings-popup" @click.self="showSettings = false">
-    <div
-      class="settings-content"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="rivals-settings-title"
-    >
-      <div class="settings-header">
-        <h3 id="rivals-settings-title">Settings</h3>
-        <UiButton
-          ref="settingsCloseBtn"
-          variant="ghost"
-          icon
-          aria-label="Close settings"
-          @click="showSettings = false"
-        >
-          <span class="close-x" aria-hidden="true">×</span>
+  <UiDialog v-model="showSettings" title="Settings">
+    <div class="setting-item">
+      <span class="setting-label">Selection</span>
+      <div class="setting-control">
+        <UiButton size="sm" :pressed="isPresetActive(() => true)" @click="selectAll">
+          Select all
+        </UiButton>
+        <UiButton size="sm" :pressed="isPresetActive(() => false)" @click="deselectAll">
+          Deselect all
         </UiButton>
       </div>
-      <div class="settings-body">
-        <div class="setting-item">
-          <span class="setting-label">Selection</span>
-          <div class="setting-control">
-            <UiButton size="sm" :pressed="isPresetActive(() => true)" @click="selectAll">
-              Select all
-            </UiButton>
-            <UiButton size="sm" :pressed="isPresetActive(() => false)" @click="deselectAll">
-              Deselect all
-            </UiButton>
-          </div>
-          <p class="setting-description">
-            Turn every character on or off at once. These, and every preset below, replace your
-            current selection.
-          </p>
-        </div>
+      <p class="setting-description">
+        Turn every character on or off at once. These, and every preset below, replace your current
+        selection.
+      </p>
+    </div>
 
-        <div class="setting-item">
-          <span class="setting-label">Level milestones</span>
+    <div class="setting-item">
+      <span class="setting-label">Level milestones</span>
+      <div class="setting-control setting-control--column">
+        <UiButton
+          v-for="preset in levelPresets"
+          :key="preset.level"
+          class="preset-btn"
+          block
+          :pressed="isPresetActive((c) => c.level < preset.level)"
+          :disabled="preset.remaining === 0"
+          @click="selectUnderLevel(preset.level)"
+        >
+          <span class="preset-mark" aria-hidden="true">
+            {{ isPresetActive((c) => c.level < preset.level) ? '✓' : '' }}
+          </span>
+          <span class="preset-title">Under level {{ preset.level }}</span>
+          <span class="preset-reward">{{ preset.reward }}</span>
+          <span class="preset-count">{{ preset.remaining }} left</span>
+        </UiButton>
+      </div>
+      <p class="setting-description">
+        Picks only the characters still below that level, so the randomizer draws from the ones you
+        haven't unlocked yet.
+      </p>
+    </div>
+
+    <div class="setting-item">
+      <span class="setting-label">Events</span>
+      <div class="setting-control setting-control--column">
+        <UiButton
+          v-for="event in activeEvents"
+          :key="event.id"
+          class="preset-btn"
+          block
+          :pressed="isPresetActive((c) => event.characters.includes(c.name))"
+          :disabled="event.matching === 0"
+          @click="selectByNames(event.characters)"
+        >
+          <span class="preset-mark" aria-hidden="true">
+            {{ isPresetActive((c) => event.characters.includes(c.name)) ? '✓' : '' }}
+          </span>
+          <span class="preset-title">{{ event.name }}</span>
+          <span class="preset-reward">{{ event.reward }}</span>
+          <span class="preset-count">{{ event.matching }} chars</span>
+        </UiButton>
+
+        <UiDisclosure
+          v-if="pastEvents.length"
+          variant="plain"
+          :summary="`Past events (${pastEvents.length})`"
+        >
           <div class="setting-control setting-control--column">
             <UiButton
-              v-for="preset in levelPresets"
-              :key="preset.level"
-              class="preset-btn"
-              block
-              :pressed="isPresetActive((c) => c.level < preset.level)"
-              :disabled="preset.remaining === 0"
-              @click="selectUnderLevel(preset.level)"
-            >
-              <span class="preset-mark" aria-hidden="true">
-                {{ isPresetActive((c) => c.level < preset.level) ? '✓' : '' }}
-              </span>
-              <span class="preset-title">Under level {{ preset.level }}</span>
-              <span class="preset-reward">{{ preset.reward }}</span>
-              <span class="preset-count">{{ preset.remaining }} left</span>
-            </UiButton>
-          </div>
-          <p class="setting-description">
-            Picks only the characters still below that level, so the randomizer draws from the ones
-            you haven't unlocked yet.
-          </p>
-        </div>
-
-        <div class="setting-item">
-          <span class="setting-label">Events</span>
-          <div class="setting-control setting-control--column">
-            <UiButton
-              v-for="event in activeEvents"
+              v-for="event in pastEvents"
               :key="event.id"
               class="preset-btn"
               block
@@ -510,55 +489,33 @@ async function handleTab(char, index, event) {
               <span class="preset-reward">{{ event.reward }}</span>
               <span class="preset-count">{{ event.matching }} chars</span>
             </UiButton>
-
-            <details v-if="pastEvents.length" class="past-events">
-              <summary>Past events ({{ pastEvents.length }})</summary>
-              <div class="setting-control setting-control--column">
-                <UiButton
-                  v-for="event in pastEvents"
-                  :key="event.id"
-                  class="preset-btn"
-                  block
-                  :pressed="isPresetActive((c) => event.characters.includes(c.name))"
-                  :disabled="event.matching === 0"
-                  @click="selectByNames(event.characters)"
-                >
-                  <span class="preset-mark" aria-hidden="true">
-                    {{ isPresetActive((c) => event.characters.includes(c.name)) ? '✓' : '' }}
-                  </span>
-                  <span class="preset-title">{{ event.name }}</span>
-                  <span class="preset-reward">{{ event.reward }}</span>
-                  <span class="preset-count">{{ event.matching }} chars</span>
-                </UiButton>
-              </div>
-            </details>
           </div>
-          <p class="setting-description">
-            Picks the characters that have a skin granting bonus event XP during that event.
-          </p>
-        </div>
-
-        <div class="setting-item">
-          <UiCheckbox v-model="unselectedLast">Show unselected last</UiCheckbox>
-          <p class="setting-description">
-            Move characters you've excluded to the end of the list instead of leaving them in place
-          </p>
-        </div>
-
-        <div class="setting-item">
-          <span class="setting-label">Reset</span>
-          <div class="setting-control">
-            <UiButton size="sm" variant="danger" @click="resetData">Reset all data</UiButton>
-          </div>
-          <p class="setting-description">
-            Set every level back to 0 and re-enable all characters. This can't be undone.
-          </p>
-        </div>
-
-        <UiButton variant="primary" block @click="showSettings = false">Done</UiButton>
+        </UiDisclosure>
       </div>
+      <p class="setting-description">
+        Picks the characters that have a skin granting bonus event XP during that event.
+      </p>
     </div>
-  </div>
+
+    <div class="setting-item">
+      <UiCheckbox v-model="unselectedLast">Show unselected last</UiCheckbox>
+      <p class="setting-description">
+        Move characters you've excluded to the end of the list instead of leaving them in place
+      </p>
+    </div>
+
+    <div class="setting-item">
+      <span class="setting-label">Reset</span>
+      <div class="setting-control">
+        <UiButton size="sm" variant="danger" @click="resetData">Reset all data</UiButton>
+      </div>
+      <p class="setting-description">
+        Set every level back to 0 and re-enable all characters. This can't be undone.
+      </p>
+    </div>
+
+    <UiButton variant="primary" block @click="showSettings = false">Done</UiButton>
+  </UiDialog>
 
   <div
     class="character-list"
@@ -658,58 +615,6 @@ async function handleTab(char, index, event) {
 
 .settings-btn {
   flex-shrink: 0;
-}
-
-.settings-popup {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.settings-content {
-  background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: var(--ui-radius-lg);
-  width: 90%;
-  max-width: 500px;
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.3);
-}
-
-.settings-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--vp-c-divider);
-}
-
-.settings-header h3 {
-  margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-}
-
-.close-x {
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.settings-body {
-  padding: 1.25rem;
-  overflow-y: auto;
-  flex: 1;
 }
 
 .setting-item {
@@ -1084,23 +989,6 @@ async function handleTab(char, index, event) {
   width: 1ch;
   color: var(--vp-c-brand-1);
   font-weight: 700;
-}
-
-.past-events summary {
-  font-size: 0.8125rem;
-  color: var(--vp-c-text-2);
-  cursor: pointer;
-  padding: 0.25rem 0;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.past-events summary:hover {
-  color: var(--vp-c-text-1);
-}
-
-.past-events[open] summary {
-  margin-bottom: 0.5rem;
 }
 
 .scroll-to-btn {

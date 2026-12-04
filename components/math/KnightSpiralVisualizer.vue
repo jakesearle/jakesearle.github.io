@@ -1,9 +1,7 @@
 <template>
   <div class="spiral-wrap">
     <!-- ── Config panel ─────────────────────────────────────── -->
-    <details class="config-panel" :open="!hasResult">
-      <summary>Configuration</summary>
-
+    <UiDisclosure class="config-panel" summary="Configuration" :open="!hasResult">
       <div class="config-grid">
         <UiField label="Piece type">
           <UiSelect v-model="cfg.pieceKey">
@@ -42,10 +40,12 @@
         </div>
       </div>
 
-      <UiButton variant="primary" class="run-btn" :disabled="running" @click="startSimulation">
-        {{ running ? 'Running…' : hasResult ? 'Re-run' : 'Run simulation' }}
-      </UiButton>
-    </details>
+      <div>
+        <UiButton variant="primary" :disabled="running" @click="startSimulation">
+          {{ running ? 'Running…' : hasResult ? 'Re-run' : 'Run simulation' }}
+        </UiButton>
+      </div>
+    </UiDisclosure>
 
     <!-- ── Progress ─────────────────────────────────────────── -->
     <div v-if="running" class="progress-bar-wrap">
@@ -126,7 +126,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
-import { UiButton, UiField, UiInput, UiSegmented, UiSelect, UiSlider } from '../ui';
+import { UiButton, UiDisclosure, UiField, UiInput, UiSegmented, UiSelect, UiSlider } from '../ui';
 
 // ---------------------------------------------------------------------------
 // Piece definitions
@@ -554,42 +554,13 @@ onUnmounted(() => {
 
 /* Config panel */
 .config-panel {
-  border: 1px solid var(--vp-c-divider, #e2e2e2);
-  border-radius: var(--ui-radius-lg);
-  background: var(--vp-c-bg-soft);
-  padding: 0;
   margin-bottom: 1.25rem;
-}
-
-.config-panel summary {
-  padding: 0.6rem 1rem;
-  cursor: pointer;
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--vp-c-text-1, #213547);
-  list-style: none;
-  user-select: none;
-}
-
-.config-panel summary::before {
-  content: '▶ ';
-  font-size: 10px;
-  opacity: 0.6;
-}
-
-.config-panel[open] summary::before {
-  content: '▼ ';
-}
-
-.config-panel[open] summary {
-  border-bottom: 1px solid var(--vp-c-divider, #e2e2e2);
 }
 
 .config-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
-  padding: 1rem;
 }
 
 .cfg-group {
@@ -652,10 +623,6 @@ onUnmounted(() => {
   border: 1px solid var(--ui-control-border);
   border-radius: var(--ui-radius);
   cursor: pointer;
-}
-
-.run-btn {
-  margin: 0 1rem 1rem;
 }
 
 /* Progress */
