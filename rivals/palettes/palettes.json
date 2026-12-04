@@ -1,6 +1,6 @@
 {
  "source": "https://dragdown.wiki/wiki/RoA2",
- "scraped": "2026-12-02",
+ "scraped": "2026-12-04",
  "characters": [
   {
    "name": "Absa",
@@ -5299,6 +5299,11 @@
        "name": "Gold",
        "unlock": "Patreon - Golden Patron exclusive",
        "image": "https://static.wikitide.net/dragdownwiki/thumb/9/9c/T_Lar_Primal_Gold_CSP.png/200px-T_Lar_Primal_Gold_CSP.png"
+      },
+      {
+       "name": "Frosty",
+       "unlock": "Primal Ice Age Event Pass",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/c/c6/T_Lar_Primal_Frosty_CSP.png/200px-T_Lar_Primal_Frosty_CSP.png"
       }
      ]
     },
