@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { UiButton, UiField, UiInput } from '../ui';
 import {
   UNKNOWN,
   FILLED,
@@ -159,16 +160,14 @@ function clearLine(): void {
 <template>
   <div class="line-wrap" @mouseup="endPaint" @mouseleave="endPaint">
     <div class="inputs">
-      <div class="cfg-group">
-        <label class="cfg-label">Clue</label>
-        <input v-model="clueText" type="text" spellcheck="false" placeholder="3 2" />
-      </div>
-      <div class="cfg-group narrow">
-        <label class="cfg-label">Length</label>
-        <input v-model.number="length" type="number" min="1" max="60" />
-      </div>
-      <div class="cfg-group">
-        <label class="cfg-label">
+      <UiField class="cfg-group" label="Clue">
+        <UiInput v-model="clueText" type="text" spellcheck="false" placeholder="3 2" />
+      </UiField>
+      <UiField class="cfg-group narrow" label="Length">
+        <UiInput v-model.number="length" type="number" min="1" max="60" />
+      </UiField>
+      <UiField class="cfg-group">
+        <template #label>
           State —
           <code>#</code>
           filled,
@@ -176,9 +175,9 @@ function clearLine(): void {
           blank,
           <code>.</code>
           unknown
-        </label>
-        <input v-model="lineText" type="text" spellcheck="false" class="mono" />
-      </div>
+        </template>
+        <UiInput v-model="lineText" type="text" spellcheck="false" class="mono" />
+      </UiField>
     </div>
 
     <div class="strip-block">
@@ -211,10 +210,10 @@ function clearLine(): void {
     </div>
 
     <div class="button-row">
-      <button class="run-btn" :disabled="!gains.length" @click="applyDeductions">
+      <UiButton variant="primary" :disabled="!gains.length" @click="applyDeductions">
         Apply deductions
-      </button>
-      <button class="small-btn" @click="clearLine">Clear line</button>
+      </UiButton>
+      <UiButton @click="clearLine">Clear line</UiButton>
     </div>
 
     <p class="legend">
@@ -241,9 +240,6 @@ function clearLine(): void {
 }
 
 .cfg-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   flex: 1 1 220px;
 }
 
@@ -251,26 +247,11 @@ function clearLine(): void {
   flex: 0 0 90px;
 }
 
-.cfg-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--vp-c-text-2, #666);
-}
-
-.cfg-label code {
+.cfg-group code {
   font-size: 11px;
 }
 
-input {
-  border: 1px solid var(--vp-c-divider, #e2e2e2);
-  border-radius: 6px;
-  padding: 0.35rem 0.5rem;
-  background: var(--vp-c-bg, #fff);
-  color: var(--vp-c-text-1, #213547);
-  font-size: 14px;
-}
-
-input.mono {
+.ui-input.mono {
   font-family: var(--vp-font-family-mono, monospace);
   letter-spacing: 0.15em;
 }
@@ -350,7 +331,7 @@ input.mono {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border-radius: 8px;
+  border-radius: var(--ui-radius-lg);
   padding: 0.7rem 0.9rem;
   margin-bottom: 1rem;
   font-size: 13px;
@@ -380,29 +361,6 @@ input.mono {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 1rem;
-}
-
-.run-btn,
-.small-btn {
-  border: 1px solid var(--vp-c-divider, #e2e2e2);
-  border-radius: 6px;
-  padding: 0.4rem 0.8rem;
-  font-size: 13px;
-  cursor: pointer;
-  background: var(--vp-c-bg-soft, #f6f6f7);
-  color: var(--vp-c-text-1, #213547);
-}
-
-.run-btn {
-  background: var(--vp-c-brand-1, #3451b2);
-  border-color: var(--vp-c-brand-1, #3451b2);
-  color: #fff;
-  font-weight: 500;
-}
-
-.run-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .legend {

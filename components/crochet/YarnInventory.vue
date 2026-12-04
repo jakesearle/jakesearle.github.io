@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
 import { impeccableYarns, sortYarnsByColor } from '../../utils/impeccable-yarns';
+import { UiButton, UiInput, UiSegmented } from '../ui';
 
 // Yarns are keyed by name, not hex: the hex codes get refreshed when better
 // swatch photos come along, but the color names are what's printed on the
@@ -125,18 +126,26 @@ const copyOwned = async () => {
 <template>
   <div class="yarn-inventory">
     <div class="toolbar">
-      <input v-model="search" type="search" class="search" placeholder="Search colors…" />
+      <UiInput v-model="search" type="search" class="search" placeholder="Search colors…" />
 
-      <div class="segmented">
-        <button :class="{ active: filter === 'all' }" @click="filter = 'all'">All</button>
-        <button :class="{ active: filter === 'have' }" @click="filter = 'have'">Have</button>
-        <button :class="{ active: filter === 'need' }" @click="filter = 'need'">Need</button>
-      </div>
+      <UiSegmented
+        v-model="filter"
+        aria-label="Show"
+        :options="[
+          { value: 'all', label: 'All' },
+          { value: 'have', label: 'Have' },
+          { value: 'need', label: 'Need' },
+        ]"
+      />
 
-      <div class="segmented">
-        <button :class="{ active: sortBy === 'name' }" @click="sortBy = 'name'">A–Z</button>
-        <button :class="{ active: sortBy === 'color' }" @click="sortBy = 'color'">Color</button>
-      </div>
+      <UiSegmented
+        v-model="sortBy"
+        aria-label="Sort by"
+        :options="[
+          { value: 'name', label: 'A–Z' },
+          { value: 'color', label: 'Color' },
+        ]"
+      />
 
       <div class="count">
         <strong>{{ ownedCount }}</strong>
@@ -145,15 +154,23 @@ const copyOwned = async () => {
     </div>
 
     <div class="bulk-actions">
-      <button :disabled="ownedCount === 0" @click="copyOwned">
+      <UiButton size="sm" :disabled="ownedCount === 0" @click="copyOwned">
         {{ copied ? 'Copied!' : 'Copy my list' }}
-      </button>
+      </UiButton>
       <template v-if="confirmingReset">
         <span class="confirm-text">Clear all {{ ownedCount }}?</span>
-        <button class="danger" @click="resetAll">Yes, clear</button>
-        <button @click="confirmingReset = false">Cancel</button>
+        <UiButton size="sm" variant="danger" @click="resetAll">Yes, clear</UiButton>
+        <UiButton size="sm" variant="ghost" @click="confirmingReset = false">Cancel</UiButton>
       </template>
-      <button v-else :disabled="ownedCount === 0" @click="confirmingReset = true">Reset</button>
+      <UiButton
+        v-else
+        size="sm"
+        variant="ghost"
+        :disabled="ownedCount === 0"
+        @click="confirmingReset = true"
+      >
+        Reset
+      </UiButton>
     </div>
 
     <p v-if="visibleYarns.length === 0" class="empty">No colors match that filter.</p>
@@ -196,39 +213,6 @@ const copyOwned = async () => {
 
 .search {
   flex: 1 1 12rem;
-  min-width: 0;
-  padding: 0.45rem 0.65rem;
-  font-size: 0.95rem;
-  color: var(--vp-c-text-1);
-  background-color: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 6px;
-}
-
-.segmented {
-  display: flex;
-  overflow: hidden;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 6px;
-}
-
-.segmented button {
-  padding: 0.45rem 0.8rem;
-  font-size: 0.9rem;
-  color: var(--vp-c-text-2);
-  background-color: var(--vp-c-bg-soft);
-  border: none;
-  border-right: 1px solid var(--vp-c-border);
-  cursor: pointer;
-}
-
-.segmented button:last-child {
-  border-right: none;
-}
-
-.segmented button.active {
-  color: var(--vp-c-white);
-  background-color: var(--vp-c-brand-1);
 }
 
 .count {
@@ -249,31 +233,6 @@ const copyOwned = async () => {
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 1.25rem;
-}
-
-.bulk-actions button {
-  padding: 0.35rem 0.7rem;
-  font-size: 0.85rem;
-  color: var(--vp-c-text-1);
-  background-color: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.bulk-actions button:hover:not(:disabled) {
-  background-color: var(--vp-c-bg-mute);
-}
-
-.bulk-actions button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.bulk-actions button.danger {
-  color: var(--vp-c-white);
-  background-color: var(--vp-c-danger-1, #d64545);
-  border-color: transparent;
 }
 
 .confirm-text {

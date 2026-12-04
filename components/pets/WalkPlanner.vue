@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { UiButton, UiField, UiInput } from '../ui';
 
 type WeatherType = 'sunny' | 'cloudy' | 'rainy' | 'snowy' | 'windy';
 type ChunkStatus = 'good' | 'ok' | 'bad';
@@ -471,7 +472,13 @@ onUnmounted(() => {
       <div class="title-block">
         <p v-if="locationLabel" class="location-label">{{ locationLabel }}</p>
       </div>
-      <button class="settings-btn" title="Settings" @click="showSettings = !showSettings">
+      <UiButton
+        icon
+        title="Settings"
+        aria-label="Settings"
+        :pressed="showSettings"
+        @click="showSettings = !showSettings"
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="20"
@@ -488,62 +495,48 @@ onUnmounted(() => {
           ></path>
           <circle cx="12" cy="12" r="3"></circle>
         </svg>
-      </button>
+      </UiButton>
     </div>
 
     <div v-if="showSettings" class="settings-popup">
       <div class="settings-content">
         <div class="settings-header">
           <h3>Settings</h3>
-          <button class="close-btn" @click="showSettings = false">×</button>
+          <UiButton variant="ghost" icon aria-label="Close" @click="showSettings = false">
+            <span class="close-x" aria-hidden="true">×</span>
+          </UiButton>
         </div>
         <div class="settings-body">
-          <div class="setting-item">
-            <label for="zip">Zip Code</label>
-            <div class="setting-control">
-              <input
-                id="zip"
-                v-model="settings.zip"
-                type="text"
-                inputmode="numeric"
-                maxlength="5"
-                class="threshold-input"
-                style="width: 6rem"
-              />
-            </div>
-            <p class="setting-description">
-              Used to look up your local weather and sunrise/sunset times
-            </p>
-          </div>
-          <div class="setting-item">
-            <label for="earliest">Earliest Walk Time</label>
-            <div class="setting-control">
-              <input
-                id="earliest"
-                v-model="settings.earliestWalk"
-                type="time"
-                class="threshold-input"
-                style="width: 8rem"
-              />
-            </div>
-            <p class="setting-description">
-              The timeline starts here, even if the sun's up earlier
-            </p>
-          </div>
-          <div class="setting-item">
-            <label for="latest">Latest Walk Time</label>
-            <div class="setting-control">
-              <input
-                id="latest"
-                v-model="settings.latestWalk"
-                type="time"
-                class="threshold-input"
-                style="width: 8rem"
-              />
-            </div>
-            <p class="setting-description">The timeline ends here, even if the sun's still up</p>
-          </div>
-          <button class="save-btn" @click="applySettings">Save &amp; Refresh Forecast</button>
+          <UiField
+            class="setting-item"
+            label="Zip code"
+            hint="Used to look up your local weather and sunrise/sunset times"
+          >
+            <UiInput
+              v-model="settings.zip"
+              type="text"
+              inputmode="numeric"
+              maxlength="5"
+              style="width: 6rem"
+            />
+          </UiField>
+          <UiField
+            class="setting-item"
+            label="Earliest walk time"
+            hint="The timeline starts here, even if the sun's up earlier"
+          >
+            <UiInput v-model="settings.earliestWalk" type="time" style="width: 8rem" />
+          </UiField>
+          <UiField
+            class="setting-item"
+            label="Latest walk time"
+            hint="The timeline ends here, even if the sun's still up"
+          >
+            <UiInput v-model="settings.latestWalk" type="time" style="width: 8rem" />
+          </UiField>
+          <UiButton variant="primary" block @click="applySettings">
+            Save &amp; refresh forecast
+          </UiButton>
         </div>
       </div>
     </div>
@@ -731,33 +724,14 @@ onUnmounted(() => {
   color: var(--vp-c-text-3);
 }
 
-.settings-btn {
-  background-color: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
-  border: 1px solid var(--vp-c-border);
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s;
-}
-
-.settings-btn:hover {
-  background-color: var(--vp-c-bg-mute);
-  border-color: var(--vp-c-brand-1);
-}
-
 .settings-popup {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -766,8 +740,8 @@ onUnmounted(() => {
 
 .settings-content {
   background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.75rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--ui-radius-lg);
   width: 90%;
   max-width: 500px;
   max-height: 90vh;
@@ -780,8 +754,8 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--vp-c-border);
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--vp-c-divider);
 }
 
 .settings-header h3 {
@@ -791,28 +765,9 @@ onUnmounted(() => {
   color: var(--vp-c-text-1);
 }
 
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 2rem;
+.close-x {
+  font-size: 1.5rem;
   line-height: 1;
-  cursor: pointer;
-  color: var(--vp-c-text-2);
-  padding: 0;
-  width: 2rem;
-  height: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.25rem;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
-}
-
-.close-btn:hover {
-  background-color: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
 }
 
 .settings-body {
@@ -822,67 +777,8 @@ onUnmounted(() => {
 }
 
 .setting-item {
-  margin-bottom: 1.25rem;
-}
-
-.setting-item label {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-  margin-bottom: 0.5rem;
-}
-
-.setting-control {
   display: flex;
-  gap: 0.75rem;
-  align-items: center;
-}
-
-.threshold-input {
-  padding: 0.375rem 0.5rem;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.5rem;
-  background-color: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.875rem;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.threshold-input:focus {
-  outline: none;
-  border-color: var(--vp-c-brand-1);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vp-c-brand-1) 25%, transparent);
-}
-
-.setting-description {
-  margin-top: 0.5rem;
-  font-size: 0.75rem;
-  color: var(--vp-c-text-2);
-  line-height: 1.4;
-}
-
-.save-btn {
-  width: 100%;
-  background-color: var(--vp-button-brand-bg);
-  color: var(--vp-button-brand-text);
-  border: 1px solid var(--vp-button-brand-border);
-  padding: 0.625rem 1.25rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s;
-}
-
-.save-btn:hover {
-  background-color: var(--vp-button-brand-hover-bg);
-  border-color: var(--vp-button-brand-hover-border);
+  margin-bottom: 1.25rem;
 }
 
 .error-banner {

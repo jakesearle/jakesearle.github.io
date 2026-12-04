@@ -7,6 +7,7 @@ import {
   sanitizeLevel,
   sortForDisplay,
 } from '../../utils/rivals';
+import { UiButton, UiCheckbox, UiSelect } from '../ui';
 import { EVENTS, annotateEvents } from '../../utils/rivals-events';
 import { EYE_LINE, SHOW_EYE_LINE, portraitOffset } from '../../utils/rivals-portraits';
 
@@ -392,20 +393,18 @@ async function handleTab(char, index, event) {
     <div class="control-stack">
       <label class="control-row">
         Sort by
-        <select v-model="sortMode">
+        <UiSelect v-model="sortMode" size="sm">
           <option v-for="option in SORT_OPTIONS" :key="option.value" :value="option.value">
             {{ option.label }}
           </option>
-        </select>
+        </UiSelect>
       </label>
 
-      <label class="control-row">
-        <input v-model="invertRatio" type="checkbox" />
-        Invert probabilities
-      </label>
+      <UiCheckbox v-model="invertRatio">Invert probabilities</UiCheckbox>
     </div>
 
-    <button
+    <UiButton
+      icon
       class="settings-btn"
       title="Settings"
       aria-label="Settings"
@@ -427,7 +426,7 @@ async function handleTab(char, index, event) {
         ></path>
         <circle cx="12" cy="12" r="3"></circle>
       </svg>
-    </button>
+    </UiButton>
   </div>
 
   <div v-if="showSettings" class="settings-popup" @click.self="showSettings = false">
@@ -439,35 +438,26 @@ async function handleTab(char, index, event) {
     >
       <div class="settings-header">
         <h3 id="rivals-settings-title">Settings</h3>
-        <button
+        <UiButton
           ref="settingsCloseBtn"
-          class="close-btn"
+          variant="ghost"
+          icon
           aria-label="Close settings"
           @click="showSettings = false"
         >
-          ×
-        </button>
+          <span class="close-x" aria-hidden="true">×</span>
+        </UiButton>
       </div>
       <div class="settings-body">
         <div class="setting-item">
           <span class="setting-label">Selection</span>
           <div class="setting-control">
-            <button
-              class="action-btn"
-              :class="{ 'action-btn--active': isPresetActive(() => true) }"
-              :aria-pressed="isPresetActive(() => true)"
-              @click="selectAll"
-            >
+            <UiButton size="sm" :pressed="isPresetActive(() => true)" @click="selectAll">
               Select all
-            </button>
-            <button
-              class="action-btn"
-              :class="{ 'action-btn--active': isPresetActive(() => false) }"
-              :aria-pressed="isPresetActive(() => false)"
-              @click="deselectAll"
-            >
+            </UiButton>
+            <UiButton size="sm" :pressed="isPresetActive(() => false)" @click="deselectAll">
               Deselect all
-            </button>
+            </UiButton>
           </div>
           <p class="setting-description">
             Turn every character on or off at once. These, and every preset below, replace your
@@ -478,12 +468,12 @@ async function handleTab(char, index, event) {
         <div class="setting-item">
           <span class="setting-label">Level milestones</span>
           <div class="setting-control setting-control--column">
-            <button
+            <UiButton
               v-for="preset in levelPresets"
               :key="preset.level"
-              class="action-btn preset-btn"
-              :class="{ 'action-btn--active': isPresetActive((c) => c.level < preset.level) }"
-              :aria-pressed="isPresetActive((c) => c.level < preset.level)"
+              class="preset-btn"
+              block
+              :pressed="isPresetActive((c) => c.level < preset.level)"
               :disabled="preset.remaining === 0"
               @click="selectUnderLevel(preset.level)"
             >
@@ -493,7 +483,7 @@ async function handleTab(char, index, event) {
               <span class="preset-title">Under level {{ preset.level }}</span>
               <span class="preset-reward">{{ preset.reward }}</span>
               <span class="preset-count">{{ preset.remaining }} left</span>
-            </button>
+            </UiButton>
           </div>
           <p class="setting-description">
             Picks only the characters still below that level, so the randomizer draws from the ones
@@ -504,14 +494,12 @@ async function handleTab(char, index, event) {
         <div class="setting-item">
           <span class="setting-label">Events</span>
           <div class="setting-control setting-control--column">
-            <button
+            <UiButton
               v-for="event in activeEvents"
               :key="event.id"
-              class="action-btn preset-btn"
-              :class="{
-                'action-btn--active': isPresetActive((c) => event.characters.includes(c.name)),
-              }"
-              :aria-pressed="isPresetActive((c) => event.characters.includes(c.name))"
+              class="preset-btn"
+              block
+              :pressed="isPresetActive((c) => event.characters.includes(c.name))"
               :disabled="event.matching === 0"
               @click="selectByNames(event.characters)"
             >
@@ -521,19 +509,17 @@ async function handleTab(char, index, event) {
               <span class="preset-title">{{ event.name }}</span>
               <span class="preset-reward">{{ event.reward }}</span>
               <span class="preset-count">{{ event.matching }} chars</span>
-            </button>
+            </UiButton>
 
             <details v-if="pastEvents.length" class="past-events">
               <summary>Past events ({{ pastEvents.length }})</summary>
               <div class="setting-control setting-control--column">
-                <button
+                <UiButton
                   v-for="event in pastEvents"
                   :key="event.id"
-                  class="action-btn preset-btn"
-                  :class="{
-                    'action-btn--active': isPresetActive((c) => event.characters.includes(c.name)),
-                  }"
-                  :aria-pressed="isPresetActive((c) => event.characters.includes(c.name))"
+                  class="preset-btn"
+                  block
+                  :pressed="isPresetActive((c) => event.characters.includes(c.name))"
                   :disabled="event.matching === 0"
                   @click="selectByNames(event.characters)"
                 >
@@ -543,7 +529,7 @@ async function handleTab(char, index, event) {
                   <span class="preset-title">{{ event.name }}</span>
                   <span class="preset-reward">{{ event.reward }}</span>
                   <span class="preset-count">{{ event.matching }} chars</span>
-                </button>
+                </UiButton>
               </div>
             </details>
           </div>
@@ -553,10 +539,7 @@ async function handleTab(char, index, event) {
         </div>
 
         <div class="setting-item">
-          <label class="control-row">
-            <input v-model="unselectedLast" type="checkbox" />
-            Show unselected last
-          </label>
+          <UiCheckbox v-model="unselectedLast">Show unselected last</UiCheckbox>
           <p class="setting-description">
             Move characters you've excluded to the end of the list instead of leaving them in place
           </p>
@@ -565,14 +548,14 @@ async function handleTab(char, index, event) {
         <div class="setting-item">
           <span class="setting-label">Reset</span>
           <div class="setting-control">
-            <button class="action-btn action-btn--danger" @click="resetData">Reset all data</button>
+            <UiButton size="sm" variant="danger" @click="resetData">Reset all data</UiButton>
           </div>
           <p class="setting-description">
             Set every level back to 0 and re-enable all characters. This can't be undone.
           </p>
         </div>
 
-        <button class="save-btn" @click="showSettings = false">Done</button>
+        <UiButton variant="primary" block @click="showSettings = false">Done</UiButton>
       </div>
     </div>
   </div>
@@ -673,34 +656,8 @@ async function handleTab(char, index, event) {
   cursor: pointer;
 }
 
-.control-row select {
-  border: 1px solid var(--vp-c-border, #ccc);
-  border-radius: 4px;
-  background-color: var(--vp-c-bg-soft, transparent);
-  color: inherit;
-  padding: 2px 6px;
-  cursor: pointer;
-}
-
 .settings-btn {
   flex-shrink: 0;
-  background-color: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
-  border: 1px solid var(--vp-c-border);
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s;
-}
-
-.settings-btn:hover {
-  background-color: var(--vp-c-bg-mute);
-  border-color: var(--vp-c-brand-1);
 }
 
 .settings-popup {
@@ -709,7 +666,8 @@ async function handleTab(char, index, event) {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -718,8 +676,8 @@ async function handleTab(char, index, event) {
 
 .settings-content {
   background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.75rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--ui-radius-lg);
   width: 90%;
   max-width: 500px;
   max-height: 90vh;
@@ -732,8 +690,8 @@ async function handleTab(char, index, event) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--vp-c-border);
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--vp-c-divider);
 }
 
 .settings-header h3 {
@@ -743,28 +701,9 @@ async function handleTab(char, index, event) {
   color: var(--vp-c-text-1);
 }
 
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 2rem;
+.close-x {
+  font-size: 1.5rem;
   line-height: 1;
-  cursor: pointer;
-  color: var(--vp-c-text-2);
-  padding: 0;
-  width: 2rem;
-  height: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.25rem;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
-}
-
-.close-btn:hover {
-  background-color: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
 }
 
 .settings-body {
@@ -781,26 +720,6 @@ async function handleTab(char, index, event) {
   margin-top: 0.5rem;
   font-size: 0.75rem;
   color: var(--vp-c-text-3);
-}
-
-.save-btn {
-  width: 100%;
-  padding: 0.625rem 1rem;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.5rem;
-  background-color: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s;
-}
-
-.save-btn:hover {
-  background-color: var(--vp-c-bg-mute);
-  border-color: var(--vp-c-brand-1);
 }
 
 .parallelogram-right {
@@ -1119,35 +1038,6 @@ async function handleTab(char, index, event) {
   margin-bottom: 0.5rem;
 }
 
-.action-btn {
-  padding: 0.375rem 0.75rem;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.5rem;
-  background-color: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s,
-    color 0.25s;
-}
-
-.action-btn:hover {
-  background-color: var(--vp-c-bg-mute);
-  border-color: var(--vp-c-brand-1);
-}
-
-.action-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.action-btn:disabled:hover {
-  background-color: var(--vp-c-bg-soft);
-  border-color: var(--vp-c-border);
-}
-
 .setting-control {
   display: flex;
   flex-wrap: wrap;
@@ -1161,11 +1051,16 @@ async function handleTab(char, index, event) {
   gap: 0.5rem;
 }
 
-.preset-btn {
-  display: flex;
+.ui-btn.preset-btn {
+  height: auto;
+  min-height: var(--ui-control-h);
+  padding: 0.5rem 0.75rem;
   align-items: baseline;
+  justify-content: flex-start;
   gap: 0.5rem;
+  line-height: 1.35;
   text-align: left;
+  white-space: normal;
 }
 
 .preset-title {
@@ -1181,12 +1076,6 @@ async function handleTab(char, index, event) {
   font-size: 0.75rem;
   color: var(--vp-c-text-3);
   white-space: nowrap;
-}
-
-.action-btn--active {
-  border-color: var(--vp-c-brand-1);
-  background-color: var(--vp-c-brand-soft);
-  color: var(--vp-c-text-1);
 }
 
 /* Fixed width so rows don't shift when the check appears */
@@ -1212,11 +1101,6 @@ async function handleTab(char, index, event) {
 
 .past-events[open] summary {
   margin-bottom: 0.5rem;
-}
-
-.action-btn--danger:hover {
-  border-color: var(--vp-c-danger-1, #d64040);
-  color: var(--vp-c-danger-1, #d64040);
 }
 
 .scroll-to-btn {

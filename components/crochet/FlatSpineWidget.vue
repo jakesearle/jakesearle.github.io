@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue';
 import { rowInstruction } from '../../utils/crochet';
+import { UiCheckbox, UiField, UiFileButton, UiInput, UiPanel, UiSlider } from '../ui';
 
 // This looks weird, but it's because there's a guarenteed "edge" stitch (one per side)
 // And If I want the minimum all the way around to be 4, that leaves 1 "real" stitch per side, but since
@@ -303,46 +304,39 @@ const debugTable = computed(() => {
 
 <template>
   <div class="spine-widget">
-    <input type="file" accept="image/*" @change="handleUpload" />
-    <div class="controls">
-      <div class="text-boxes">
-        <label class="text-box">
-          Stitch height (cm)
-          <input v-model.number="stitchHeight" type="number" step="0.01" placeholder="0.58" />
-        </label>
-
-        <label class="text-box">
-          Spine length (cm)
-          <input v-model.number="spineLengthCm" type="number" step="0.1" placeholder="6" />
-        </label>
+    <UiPanel class="controls">
+      <div class="control-row">
+        <UiFileButton accept="image/*" @change="handleUpload">Choose image</UiFileButton>
       </div>
-      <div class="text-boxes">
-        <label class="text-box">
-          x1
-          <input v-model.number="points[0].x" type="number" step="0.001" min="0" max="1" />
-        </label>
-        <label class="text-box">
-          y1
-          <input v-model.number="points[0].y" type="number" step="0.001" min="0" max="1" />
-        </label>
-        <label class="text-box">
-          x2
-          <input v-model.number="points[1].x" type="number" step="0.001" min="0" max="1" />
-        </label>
-        <label class="text-box">
-          y2
-          <input v-model.number="points[1].y" type="number" step="0.001" min="0" max="1" />
-        </label>
+      <div class="control-row">
+        <UiField label="Stitch height (cm)">
+          <UiInput v-model.number="stitchHeight" type="number" step="0.01" placeholder="0.58" />
+        </UiField>
+        <UiField label="Spine length (cm)">
+          <UiInput v-model.number="spineLengthCm" type="number" step="0.1" placeholder="6" />
+        </UiField>
       </div>
-      <div class="slider">
-        <label>Overlay Opacity: {{ overlayOpacity.toFixed(2) }}</label>
-        <input v-model.number="overlayOpacity" type="range" min="0" max="1" step="0.01" />
+      <div class="control-row">
+        <UiField label="x1">
+          <UiInput v-model.number="points[0].x" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="y1">
+          <UiInput v-model.number="points[0].y" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="x2">
+          <UiInput v-model.number="points[1].x" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="y2">
+          <UiInput v-model.number="points[1].y" type="number" step="0.001" min="0" max="1" />
+        </UiField>
       </div>
-      <label class="checkbox">
-        <input v-model="debugMode" type="checkbox" />
-        Debug Mode
-      </label>
-    </div>
+      <div class="control-row">
+        <UiField class="slider" :label="`Overlay opacity: ${overlayOpacity.toFixed(2)}`">
+          <UiSlider v-model.number="overlayOpacity" min="0" max="1" step="0.01" />
+        </UiField>
+      </div>
+      <UiCheckbox v-model="debugMode">Debug mode</UiCheckbox>
+    </UiPanel>
 
     <div
       v-if="imageUrl"
@@ -486,38 +480,26 @@ const debugTable = computed(() => {
 </template>
 
 <style scoped>
-.controls .text-boxes {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
-
-.controls .text-box {
+.controls {
   display: flex;
   flex-direction: column;
-  font-size: 0.9rem;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 
-.controls .text-box input {
-  margin-top: 0.25rem;
-  width: 100px;
-  padding: 0.4rem 0.5rem;
-  border-radius: 8px;
-  border: 1px solid var(--vp-c-border);
-  background: var(--vp-c-bg);
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
 }
 
-.controls input:focus {
-  outline: none;
-  border-color: var(--vp-c-brand-1);
-  box-shadow: 0 0 0 2px var(--vp-c-brand-soft);
+.control-row .ui-input {
+  width: 110px;
 }
 
 .slider {
-  display: flex;
-  flex-direction: column;
+  flex: 1 1 100%;
 }
 
 .computed {
@@ -527,10 +509,6 @@ const debugTable = computed(() => {
 
 .spine-widget {
   margin-top: 1rem;
-}
-
-input[type='file'] {
-  margin-bottom: 1rem;
 }
 
 .image-container {
@@ -565,21 +543,6 @@ input[type='file'] {
 
 circle {
   pointer-events: all;
-}
-
-.controls {
-  margin-bottom: 1rem;
-}
-
-.controls input {
-  /* margin-left: 0.5rem; */
-  /* width: 70px; */
-  padding: 0.3rem;
-  padding-left: 0.5rem;
-  border-radius: 6px;
-  border: 1px solid var(--vp-c-border);
-  background: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
 }
 
 .instructions {

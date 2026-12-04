@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
 import { withBase } from 'vitepress';
+import { UiButton, UiCheckbox, UiInput } from '../ui';
 import { type ImpeccableYarn } from '../../utils/impeccable-yarns';
 import {
   bobbinStitchCounts,
@@ -444,18 +445,41 @@ const printPage = () => {
         style="display: none"
         @change="handleFileUpload"
       />
-      <button class="upload-btn" @click="triggerFileInput">Import .int.png</button>
-      <button v-if="gridData.length > 0" class="print-btn" @click="printPage">
-        Print / Save as PDF
-      </button>
+      <UiButton variant="primary" @click="triggerFileInput">Import .int.png</UiButton>
+      <UiButton v-if="gridData.length > 0" @click="printPage">Print / Save as PDF</UiButton>
       <div v-if="gridData.length > 0" class="row-nav">
-        <button class="nav-btn" title="Previous row" @click="moveUp">▲</button>
+        <UiButton
+          variant="ghost"
+          size="sm"
+          icon
+          title="Previous row"
+          aria-label="Previous row"
+          @click="moveUp"
+        >
+          ▲
+        </UiButton>
         <span class="row-nav-label">
           {{ currentRow !== null ? `Row ${gridData.length - currentRow}` : '—' }}
         </span>
-        <button class="nav-btn" title="Next row" @click="moveDown">▼</button>
+        <UiButton
+          variant="ghost"
+          size="sm"
+          icon
+          title="Next row"
+          aria-label="Next row"
+          @click="moveDown"
+        >
+          ▼
+        </UiButton>
       </div>
-      <button class="settings-btn" title="Settings" @click="showSettings = !showSettings">
+      <UiButton
+        icon
+        class="settings-btn"
+        title="Settings"
+        aria-label="Settings"
+        :pressed="showSettings"
+        @click="showSettings = !showSettings"
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           width="20"
@@ -472,7 +496,7 @@ const printPage = () => {
           ></path>
           <circle cx="12" cy="12" r="3"></circle>
         </svg>
-      </button>
+      </UiButton>
     </div>
 
     <p v-if="gridData.length > 0 && !metadata" class="pattern-note">
@@ -488,20 +512,22 @@ const printPage = () => {
       <div class="settings-content">
         <div class="settings-header">
           <h3>Settings</h3>
-          <button class="close-btn" @click="showSettings = false">×</button>
+          <UiButton variant="ghost" icon aria-label="Close" @click="showSettings = false">
+            <span class="close-x" aria-hidden="true">×</span>
+          </UiButton>
         </div>
         <div class="settings-body">
           <div class="setting-item">
             <label for="gauge">Gauge (in./st.)</label>
             <div class="setting-control">
-              <input
+              <UiInput
                 id="gauge"
                 v-model.number="gauge"
+                size="sm"
                 type="number"
                 min="0.1"
                 max="10"
                 step="0.1"
-                class="threshold-input"
               />
             </div>
             <p class="setting-description">Inches of yarn consumed per stitch</p>
@@ -509,14 +535,14 @@ const printPage = () => {
           <div class="setting-item">
             <label for="error-margin">Error Margin (multiplier)</label>
             <div class="setting-control">
-              <input
+              <UiInput
                 id="error-margin"
                 v-model.number="errorMargin"
+                size="sm"
                 type="number"
                 min="1"
                 max="2"
                 step="0.05"
-                class="threshold-input"
               />
             </div>
             <p class="setting-description">
@@ -527,14 +553,14 @@ const printPage = () => {
           <div class="setting-item">
             <label for="head-length">Head Length (in.)</label>
             <div class="setting-control">
-              <input
+              <UiInput
                 id="head-length"
                 v-model.number="headLength"
+                size="sm"
                 type="number"
                 min="0"
                 max="50"
                 step="0.5"
-                class="threshold-input"
               />
             </div>
             <p class="setting-description">Yarn left at the start of the bobbin</p>
@@ -542,14 +568,14 @@ const printPage = () => {
           <div class="setting-item">
             <label for="tail-length">Tail Length (in.)</label>
             <div class="setting-control">
-              <input
+              <UiInput
                 id="tail-length"
                 v-model.number="tailLength"
+                size="sm"
                 type="number"
                 min="0"
                 max="50"
                 step="0.5"
-                class="threshold-input"
               />
             </div>
             <p class="setting-description">Yarn left at the end of the bobbin</p>
@@ -557,21 +583,21 @@ const printPage = () => {
           <div class="setting-item">
             <label>User Height</label>
             <div class="setting-control">
-              <input
+              <UiInput
                 v-model.number="heightFeet"
+                size="sm"
                 type="number"
                 min="0"
                 max="8"
-                class="threshold-input"
                 style="width: 3rem"
               />
               <span style="margin: 0 0.25rem">ft.</span>
-              <input
+              <UiInput
                 v-model.number="heightInches"
+                size="sm"
                 type="number"
                 min="0"
                 max="11"
-                class="threshold-input"
                 style="width: 3rem"
               />
               <span style="margin: 0 0.25rem">in.</span>
@@ -691,11 +717,11 @@ const printPage = () => {
           class="bobbin-item"
           :class="{ 'bobbin-wound': woundBobbins.has(bobbin.id) }"
         >
-          <input
-            type="checkbox"
+          <UiCheckbox
             class="bobbin-checkbox"
-            :checked="woundBobbins.has(bobbin.id)"
-            @change="toggleWound(bobbin.id)"
+            :model-value="woundBobbins.has(bobbin.id)"
+            :aria-label="`Wound bobbin ${bobbin.id}`"
+            @update:model-value="toggleWound(bobbin.id)"
           />
           <div class="bobbin-id" :style="{ backgroundColor: bobbin.color }">#{{ bobbin.id }}</div>
           <div class="bobbin-details">
@@ -765,87 +791,14 @@ const printPage = () => {
   align-items: center;
 }
 
-.upload-btn {
-  background-color: var(--vp-button-brand-bg);
-  color: var(--vp-button-brand-text);
-  border: 1px solid var(--vp-button-brand-border);
-  padding: 0.625rem 1.25rem;
-  border-radius: 1.25rem;
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s;
-}
-
-.upload-btn:hover {
-  background-color: var(--vp-button-brand-hover-bg);
-  border-color: var(--vp-button-brand-hover-border);
-}
-
-.settings-btn {
-  background-color: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
-  border: 1px solid var(--vp-c-border);
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s;
-}
-
-.settings-btn:hover {
-  background-color: var(--vp-c-bg-mute);
-  border-color: var(--vp-c-brand-1);
-}
-
-.print-btn {
-  background-color: var(--vp-button-brand-bg);
-  color: var(--vp-button-brand-text);
-  border: 1px solid var(--vp-button-brand-border);
-  padding: 0.625rem 1.25rem;
-  border-radius: 1.25rem;
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s;
-}
-
-.print-btn:hover {
-  background-color: var(--vp-button-brand-hover-bg);
-  border-color: var(--vp-button-brand-hover-border);
-}
-
 .row-nav {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   border: 1px solid var(--vp-c-border);
-  border-radius: 1.25rem;
-  padding: 0.25rem 0.75rem;
-  background-color: var(--vp-c-bg-soft);
-}
-
-.nav-btn {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: 0.75rem;
-  color: var(--vp-c-text-1);
-  padding: 0.125rem 0.25rem;
-  border-radius: 0.25rem;
-  transition: background-color 0.15s;
-}
-
-.nav-btn:hover {
-  background-color: var(--vp-c-bg-mute);
+  border-radius: var(--ui-radius);
+  padding: 2px 4px;
+  background-color: var(--ui-control-bg);
 }
 
 .row-nav-label {
@@ -872,7 +825,8 @@ const printPage = () => {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -881,8 +835,8 @@ const printPage = () => {
 
 .settings-content {
   background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.75rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--ui-radius-lg);
   width: 90%;
   max-width: 500px;
   max-height: 90vh;
@@ -895,8 +849,8 @@ const printPage = () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--vp-c-border);
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--vp-c-divider);
 }
 
 .settings-header h3 {
@@ -906,28 +860,9 @@ const printPage = () => {
   color: var(--vp-c-text-1);
 }
 
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 2rem;
+.close-x {
+  font-size: 1.5rem;
   line-height: 1;
-  cursor: pointer;
-  color: var(--vp-c-text-2);
-  padding: 0;
-  width: 2rem;
-  height: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.25rem;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
-}
-
-.close-btn:hover {
-  background-color: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
 }
 
 .settings-body {
@@ -954,28 +889,8 @@ const printPage = () => {
   align-items: center;
 }
 
-.setting-control input[type='range'] {
-  flex: 1;
-}
-
-.threshold-input {
-  width: 4.375rem;
-  padding: 0.375rem 0.5rem;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.5rem;
-  background-color: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.875rem;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.threshold-input:focus {
-  outline: none;
-  border-color: var(--vp-c-brand-1);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vp-c-brand-1) 25%, transparent);
+.setting-control .ui-input {
+  width: 5rem;
 }
 
 .setting-description {
@@ -1201,10 +1116,6 @@ const printPage = () => {
 
 .bobbin-checkbox {
   align-self: center;
-  width: 1.1rem;
-  height: 1.1rem;
-  cursor: pointer;
-  flex-shrink: 0;
 }
 
 .bobbin-id {

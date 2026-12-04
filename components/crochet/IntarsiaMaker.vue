@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watchEffect } from 'vue';
 import { useRouter, withBase } from 'vitepress';
+import { UiButton, UiCheckbox, UiInput, UiSlider } from '../ui';
 import {
   impeccableYarns,
   sortYarnsByColor,
@@ -496,13 +497,9 @@ const yarnToRgba = (yarn: { hex: string }) => {
         style="display: none"
         @change="handleFileUpload"
       />
-      <button class="upload-btn" @click="triggerFileInput">Import PNG</button>
-      <button v-if="gridData.length > 0" class="print-btn" @click="downloadPattern">
-        Download .int.png
-      </button>
-      <button v-if="gridData.length > 0" class="print-btn" @click="openInTracker">
-        Open in Tracker
-      </button>
+      <UiButton variant="primary" @click="triggerFileInput">Import PNG</UiButton>
+      <UiButton v-if="gridData.length > 0" @click="downloadPattern">Download .int.png</UiButton>
+      <UiButton v-if="gridData.length > 0" @click="openInTracker">Open in Tracker</UiButton>
     </div>
 
     <canvas ref="canvas" style="display: none"></canvas>
@@ -520,38 +517,37 @@ const yarnToRgba = (yarn: { hex: string }) => {
         <div class="setting-item">
           <label for="color-count">Number of Colors</label>
           <div class="setting-control">
-            <input
+            <UiSlider
               id="color-count"
               v-model.number="targetColorCountInput"
-              type="range"
               min="1"
               :max="maxColorCount"
             />
-            <button
-              type="button"
-              class="step-btn"
+            <UiButton
+              size="sm"
+              icon
               :disabled="effectiveTargetColorCount <= 1"
               aria-label="Decrease number of colors"
               @click="decrementColorCount"
             >
               −
-            </button>
-            <input
+            </UiButton>
+            <UiInput
               v-model.number="targetColorCountInput"
+              size="sm"
               type="number"
               min="1"
               :max="maxColorCount"
-              class="threshold-input"
             />
-            <button
-              type="button"
-              class="step-btn"
+            <UiButton
+              size="sm"
+              icon
               :disabled="effectiveTargetColorCount >= maxColorCount"
               aria-label="Increase number of colors"
               @click="incrementColorCount"
             >
               +
-            </button>
+            </UiButton>
           </div>
           <p class="setting-description">
             Target number of colors in the pattern. Similar colors in the source image are merged
@@ -565,46 +561,44 @@ const yarnToRgba = (yarn: { hex: string }) => {
         <div class="setting-item">
           <div class="setting-item-header">
             <label for="min-stitches">Minimum Stitches</label>
-            <label class="min-stitches-toggle">
-              <input v-model="minStitchFilterEnabled" type="checkbox" />
+            <UiCheckbox v-model="minStitchFilterEnabled" class="min-stitches-toggle">
               Enabled
-            </label>
+            </UiCheckbox>
           </div>
           <div class="setting-control">
-            <input
+            <UiSlider
               id="min-stitches"
               v-model.number="minStitchCountInput"
-              type="range"
               :min="minMinStitchCount"
               :max="maxMinStitchCount"
               :disabled="!minStitchFilterEnabled"
             />
-            <button
-              type="button"
-              class="step-btn"
+            <UiButton
+              size="sm"
+              icon
               :disabled="!minStitchFilterEnabled || effectiveMinStitchCount <= minMinStitchCount"
               aria-label="Decrease minimum stitches"
               @click="decrementMinStitchCount"
             >
               −
-            </button>
-            <input
+            </UiButton>
+            <UiInput
               v-model.number="minStitchCountInput"
+              size="sm"
               type="number"
               :min="minMinStitchCount"
               :max="maxMinStitchCount"
-              class="threshold-input"
               :disabled="!minStitchFilterEnabled"
             />
-            <button
-              type="button"
-              class="step-btn"
+            <UiButton
+              size="sm"
+              icon
               :disabled="!minStitchFilterEnabled || effectiveMinStitchCount >= maxMinStitchCount"
               aria-label="Increase minimum stitches"
               @click="incrementMinStitchCount"
             >
               +
-            </button>
+            </UiButton>
           </div>
           <p class="setting-description">
             Colors used fewer than this many stitches total are folded into their nearest
@@ -623,10 +617,13 @@ const yarnToRgba = (yarn: { hex: string }) => {
         <div class="setting-item">
           <div class="setting-item-header">
             <label for="single-stitches">Single Stitches</label>
-            <label class="min-stitches-toggle">
-              <input id="single-stitches" v-model="showSingleStitches" type="checkbox" />
+            <UiCheckbox
+              id="single-stitches"
+              v-model="showSingleStitches"
+              class="min-stitches-toggle"
+            >
               Highlight
-            </label>
+            </UiCheckbox>
           </div>
           <p class="setting-description">
             Color groups (bobbins) that are just one stitch. Highlight them (yellow rings), then
@@ -672,7 +669,15 @@ const yarnToRgba = (yarn: { hex: string }) => {
             <div class="palette-color">{{ item.hex }}</div>
             <div class="palette-stitches">{{ item.stitches }} stitches</div>
           </div>
-          <button class="swap-btn" title="Swap yarn" @click="swapTarget = item.color">
+          <UiButton
+            variant="ghost"
+            size="sm"
+            icon
+            class="swap-btn"
+            title="Swap yarn"
+            aria-label="Swap yarn"
+            @click="swapTarget = item.color"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="16"
@@ -689,7 +694,7 @@ const yarnToRgba = (yarn: { hex: string }) => {
               <path d="m8 21-4-4 4-4"></path>
               <path d="M4 17h16"></path>
             </svg>
-          </button>
+          </UiButton>
         </div>
       </div>
     </div>
@@ -708,7 +713,9 @@ const yarnToRgba = (yarn: { hex: string }) => {
       <div class="settings-content swap-content">
         <div class="settings-header">
           <h3>Recolor {{ editTargetYarn?.name }} stitch</h3>
-          <button class="close-btn" @click="editTarget = null">×</button>
+          <UiButton variant="ghost" icon aria-label="Close" @click="editTarget = null">
+            <span class="close-x" aria-hidden="true">×</span>
+          </UiButton>
         </div>
         <div class="settings-body">
           <p v-if="editOptions.length === 0 && !editTargetIsEdited" class="setting-description">
@@ -735,7 +742,9 @@ const yarnToRgba = (yarn: { hex: string }) => {
       <div class="settings-content swap-content">
         <div class="settings-header">
           <h3>Swap {{ yarnMapping.get(swapTarget)?.name }}</h3>
-          <button class="close-btn" @click="swapTarget = null">×</button>
+          <UiButton variant="ghost" icon aria-label="Close" @click="swapTarget = null">
+            <span class="close-x" aria-hidden="true">×</span>
+          </UiButton>
         </div>
         <div class="settings-body">
           <p v-if="swapCandidates.length === 0" class="setting-description">
@@ -770,44 +779,6 @@ const yarnToRgba = (yarn: { hex: string }) => {
   align-items: center;
 }
 
-.upload-btn {
-  background-color: var(--vp-button-brand-bg);
-  color: var(--vp-button-brand-text);
-  border: 1px solid var(--vp-button-brand-border);
-  padding: 0.625rem 1.25rem;
-  border-radius: 1.25rem;
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s;
-}
-
-.upload-btn:hover {
-  background-color: var(--vp-button-brand-hover-bg);
-  border-color: var(--vp-button-brand-hover-border);
-}
-
-.print-btn {
-  background-color: var(--vp-button-brand-bg);
-  color: var(--vp-button-brand-text);
-  border: 1px solid var(--vp-button-brand-border);
-  padding: 0.625rem 1.25rem;
-  border-radius: 1.25rem;
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition:
-    background-color 0.25s,
-    border-color 0.25s;
-}
-
-.print-btn:hover {
-  background-color: var(--vp-button-brand-hover-bg);
-  border-color: var(--vp-button-brand-hover-border);
-}
-
 @media print {
   .controls {
     display: none;
@@ -824,7 +795,8 @@ const yarnToRgba = (yarn: { hex: string }) => {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -833,8 +805,8 @@ const yarnToRgba = (yarn: { hex: string }) => {
 
 .settings-content {
   background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.75rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--ui-radius-lg);
   width: 90%;
   max-width: 500px;
   max-height: 90vh;
@@ -847,8 +819,8 @@ const yarnToRgba = (yarn: { hex: string }) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.25rem;
-  border-bottom: 1px solid var(--vp-c-border);
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--vp-c-divider);
 }
 
 .settings-header h3 {
@@ -858,28 +830,9 @@ const yarnToRgba = (yarn: { hex: string }) => {
   color: var(--vp-c-text-1);
 }
 
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 2rem;
+.close-x {
+  font-size: 1.5rem;
   line-height: 1;
-  cursor: pointer;
-  color: var(--vp-c-text-2);
-  padding: 0;
-  width: 2rem;
-  height: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.25rem;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
-}
-
-.close-btn:hover {
-  background-color: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
 }
 
 .settings-body {
@@ -892,7 +845,7 @@ const yarnToRgba = (yarn: { hex: string }) => {
   margin-bottom: 1.25rem;
 }
 
-.setting-item label {
+.setting-item label:not(.ui-check) {
   display: block;
   font-size: 0.875rem;
   font-weight: 600;
@@ -907,24 +860,13 @@ const yarnToRgba = (yarn: { hex: string }) => {
   margin-bottom: 0.5rem;
 }
 
-.setting-item-header label {
+.setting-item-header label:not(.ui-check) {
   margin-bottom: 0;
 }
 
-.setting-item .min-stitches-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
+.min-stitches-toggle {
   font-size: 0.8rem;
-  font-weight: 500;
   color: var(--vp-c-text-2);
-  cursor: pointer;
-}
-
-.min-stitches-toggle input[type='checkbox'] {
-  width: 1rem;
-  height: 1rem;
-  cursor: pointer;
 }
 
 .setting-control {
@@ -933,57 +875,12 @@ const yarnToRgba = (yarn: { hex: string }) => {
   align-items: center;
 }
 
-.setting-control input[type='range'] {
+.setting-control .ui-input {
+  width: 4.5rem;
+}
+
+.setting-control .ui-slider {
   flex: 1;
-}
-
-.threshold-input {
-  width: 4.375rem;
-  padding: 0.375rem 0.5rem;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.5rem;
-  background-color: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.875rem;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.threshold-input:focus {
-  outline: none;
-  border-color: var(--vp-c-brand-1);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vp-c-brand-1) 25%, transparent);
-}
-
-.step-btn {
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.375rem;
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.step-btn:hover:not(:disabled) {
-  background-color: var(--vp-c-bg-mute);
-  border-color: var(--vp-c-brand-1);
-}
-
-.step-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 
 .setting-description {
@@ -1147,21 +1044,6 @@ const yarnToRgba = (yarn: { hex: string }) => {
 .swap-btn {
   margin-left: auto;
   align-self: flex-start;
-  background: none;
-  border: none;
-  padding: 0.25rem;
-  border-radius: 0.25rem;
-  cursor: pointer;
-  color: var(--vp-c-text-3);
-  display: flex;
-  transition:
-    background-color 0.25s,
-    color 0.25s;
-}
-
-.swap-btn:hover {
-  background-color: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
 }
 
 .swap-content {
@@ -1175,12 +1057,16 @@ const yarnToRgba = (yarn: { hex: string }) => {
   width: 100%;
   padding: 0.5rem;
   margin-bottom: 0.5rem;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 0.5rem;
+  font-family: inherit;
+  color: var(--vp-c-text-1);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--ui-radius);
   background-color: var(--vp-c-bg-soft);
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.25s;
+  transition:
+    border-color var(--ui-transition),
+    background-color var(--ui-transition);
 }
 
 .swap-option:last-child {
@@ -1189,6 +1075,7 @@ const yarnToRgba = (yarn: { hex: string }) => {
 
 .swap-option:hover {
   border-color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
 }
 
 .swap-option-swatch {

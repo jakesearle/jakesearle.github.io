@@ -2,6 +2,7 @@
 import { h } from 'vue';
 import type { Theme } from 'vitepress';
 import DefaultTheme from 'vitepress/theme';
+import '@fontsource-variable/fraunces/opsz.css';
 import './style.css';
 import './custom.css';
 

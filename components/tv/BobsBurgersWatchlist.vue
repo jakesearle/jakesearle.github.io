@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { UiCheckbox, UiInput, UiSegmented } from '../ui';
 import data from '../../tv/bobs-burgers/watchlist.json';
 import {
   ADAPTED_FROM_LABEL,
@@ -109,56 +110,37 @@ const heuristicsNote =
     </p>
 
     <div class="controls">
-      <div class="pills" role="group" aria-label="Season">
-        <button
-          type="button"
-          :aria-pressed="filter.season === 'all'"
-          @click="filter.season = 'all'"
-        >
-          All
-        </button>
-        <button
-          v-for="s in seasons"
-          :key="s"
-          type="button"
-          :aria-pressed="filter.season === s"
-          @click="filter.season = s"
-        >
-          S{{ s }}
-        </button>
+      <div class="pills">
+        <UiSegmented
+          v-model="filter.season"
+          size="sm"
+          aria-label="Season"
+          :options="[
+            { value: 'all', label: 'All' },
+            ...seasons.map((s) => ({ value: s, label: `S${s}` })),
+          ]"
+        />
       </div>
       <div class="row">
-        <div class="pills" role="group" aria-label="Show movies, TV, or both">
-          <button
-            v-for="t in TYPES"
-            :key="t.value"
-            type="button"
-            :aria-pressed="filter.type === t.value"
-            @click="filter.type = t.value"
-          >
-            {{ t.label }}
-          </button>
-        </div>
-        <input
+        <UiSegmented
+          v-model="filter.type"
+          size="sm"
+          aria-label="Show movies, TV, or both"
+          :options="TYPES"
+        />
+        <UiInput
           v-model="filter.query"
+          size="sm"
           type="search"
+          class="search"
           placeholder="Search episodes, movies or shows…"
           aria-label="Search episodes, movies or shows"
         />
       </div>
       <div class="row">
-        <label>
-          <input v-model="filter.mustWatchOnly" type="checkbox" />
-          Must-watch only
-        </label>
-        <label>
-          <input v-model="filter.hideSeen" type="checkbox" />
-          Hide seen
-        </label>
-        <label>
-          <input v-model="filter.hideEmpty" type="checkbox" />
-          Hide episodes with none
-        </label>
+        <UiCheckbox v-model="filter.mustWatchOnly">Must-watch only</UiCheckbox>
+        <UiCheckbox v-model="filter.hideSeen">Hide seen</UiCheckbox>
+        <UiCheckbox v-model="filter.hideEmpty">Hide episodes with none</UiCheckbox>
       </div>
     </div>
 
@@ -185,11 +167,11 @@ const heuristicsNote =
 
       <ul v-if="ep.titles.length" class="titles">
         <li v-for="t in ep.titles" :key="t.key" :class="{ seen: seen[t.key] }">
-          <input
-            type="checkbox"
-            :checked="!!seen[t.key]"
+          <UiCheckbox
+            class="seen-box"
+            :model-value="!!seen[t.key]"
             :aria-label="`Seen ${t.title}`"
-            @change="toggleSeen(t.key)"
+            @update:model-value="toggleSeen(t.key)"
           />
           <img v-if="t.poster" :src="t.poster" alt="" loading="lazy" />
           <div>
@@ -267,32 +249,8 @@ const heuristicsNote =
 
 .pills {
   display: flex;
-  gap: 4px;
   overflow-x: auto;
   padding-bottom: 2px;
-}
-
-.pills button {
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 13px;
-  white-space: nowrap;
-  color: var(--vp-c-text-1);
-}
-
-/* White text needs a dark enough pill: brand-1 is the darkest brand shade in
-   light mode but the lightest in dark mode, where brand-3 (the brand-button
-   colour) is darker. Both clear 4.5:1 contrast for the 13px label. */
-.pills button[aria-pressed='true'] {
-  background: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-white);
-}
-
-.dark .pills button[aria-pressed='true'] {
-  background: var(--vp-c-brand-3);
-  border-color: var(--vp-c-brand-3);
 }
 
 .row {
@@ -304,31 +262,19 @@ const heuristicsNote =
   color: var(--vp-c-text-2);
 }
 
-.row .pills {
-  flex: none;
-}
-
-.row input[type='search'] {
+.row .search {
   flex: 1 1 220px;
-  min-width: 0;
-  padding: 5px 10px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  background: var(--vp-c-bg-soft);
-  font-size: 14px;
 }
 
-.row label {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  cursor: pointer;
+.row .ui-check {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
 }
 
 .ep {
   border: 1px solid var(--vp-c-divider);
   background: var(--vp-c-bg-soft);
-  border-radius: 10px;
+  border-radius: var(--ui-radius-lg);
   padding: 12px 14px;
   margin: 10px 0;
 }
@@ -381,9 +327,8 @@ ul.titles li > div {
   min-width: 0;
 }
 
-ul.titles li input {
-  margin-top: 5px;
-  accent-color: var(--vp-c-brand-1);
+ul.titles .seen-box {
+  margin-top: 4px;
 }
 
 ul.titles img {

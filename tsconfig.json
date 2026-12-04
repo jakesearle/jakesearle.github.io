@@ -26,6 +26,7 @@
     "globals.d.ts",
     "utils/**/*.ts",
     "components/**/*.vue",
+    "components/**/*.ts",
     ".vitepress/**/*.ts",
     ".vitepress/**/*.mts"
   ],

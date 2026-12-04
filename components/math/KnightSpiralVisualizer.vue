@@ -5,48 +5,46 @@
       <summary>Configuration</summary>
 
       <div class="config-grid">
-        <!-- Piece type -->
-        <div class="cfg-group">
-          <label class="cfg-label">Piece type</label>
-          <select v-model="cfg.pieceKey">
+        <UiField label="Piece type">
+          <UiSelect v-model="cfg.pieceKey">
             <option v-for="(p, k) in PIECE_DEFS" :key="k" :value="k">{{ p.label }}</option>
-          </select>
-        </div>
+          </UiSelect>
+        </UiField>
 
-        <!-- Grid size -->
-        <div class="cfg-group">
-          <label class="cfg-label">Grid size (N × N)</label>
+        <UiField label="Grid size (N × N)">
           <div class="row-inline">
-            <input v-model.number="cfg.gridSize" type="number" min="10" max="2000" step="10" />
+            <UiInput v-model.number="cfg.gridSize" type="number" min="10" max="2000" step="10" />
             <span class="hint">{{ fmtNum(cfg.gridSize * cfg.gridSize) }} cells</span>
           </div>
-        </div>
+        </UiField>
 
-        <!-- Armies -->
         <div class="cfg-group full-width">
-          <label class="cfg-label">Armies</label>
+          <span class="cfg-label">Armies</span>
           <div class="army-list">
             <div v-for="(a, i) in cfg.armies" :key="i" class="army-row">
-              <input v-model="a.name" type="text" class="army-name" placeholder="Name" />
+              <UiInput v-model="a.name" type="text" class="army-name" placeholder="Name" />
               <input v-model="a.color" type="color" class="army-color" :title="a.name + ' color'" />
-              <button
-                class="icon-btn"
+              <UiButton
+                variant="ghost"
+                icon
                 :disabled="cfg.armies.length <= 2"
                 title="Remove army"
+                aria-label="Remove army"
                 @click="removeArmy(i)"
               >
                 ×
-              </button>
+              </UiButton>
             </div>
           </div>
-          <button class="small-btn" @click="addArmy">+ Add army</button>
+          <div>
+            <UiButton size="sm" @click="addArmy">+ Add army</UiButton>
+          </div>
         </div>
       </div>
-      <!-- /config-grid -->
 
-      <button class="run-btn" :disabled="running" @click="startSimulation">
+      <UiButton variant="primary" class="run-btn" :disabled="running" @click="startSimulation">
         {{ running ? 'Running…' : hasResult ? 'Re-run' : 'Run simulation' }}
-      </button>
+      </UiButton>
     </details>
 
     <!-- ── Progress ─────────────────────────────────────────── -->
@@ -65,35 +63,30 @@
           <!-- Army filter -->
           <div class="ctrl-group">
             <span class="ctrl-label">Show</span>
-            <button
-              v-for="opt in viewOptions"
-              :key="opt.value"
-              :class="['filter-btn', { active: viewMode === opt.value }]"
-              @click="
-                viewMode = opt.value;
-                scheduleRender();
-              "
-            >
-              {{ opt.label }}
-            </button>
+            <UiSegmented
+              v-model="viewMode"
+              size="sm"
+              aria-label="Show"
+              :options="viewOptions"
+              @update:model-value="scheduleRender()"
+            />
           </div>
 
-          <!-- Cell size -->
           <div class="ctrl-group">
-            <label class="ctrl-label">Cell px</label>
-            <input
+            <span class="ctrl-label">Cell px</span>
+            <UiSlider
               v-model.number="cellPx"
-              type="range"
+              class="cell-slider"
               min="1"
               max="8"
               step="1"
+              aria-label="Cell size in pixels"
               @input="scheduleRender()"
             />
             <span class="ctrl-val">{{ cellPx }}px</span>
           </div>
 
-          <!-- Download -->
-          <button class="small-btn" @click="downloadCanvas">⬇ Save PNG</button>
+          <UiButton size="sm" @click="downloadCanvas">⬇ Save PNG</UiButton>
         </div>
 
         <!-- Stats -->
@@ -133,6 +126,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
+import { UiButton, UiField, UiInput, UiSegmented, UiSelect, UiSlider } from '../ui';
 
 // ---------------------------------------------------------------------------
 // Piece definitions
@@ -561,7 +555,8 @@ onUnmounted(() => {
 /* Config panel */
 .config-panel {
   border: 1px solid var(--vp-c-divider, #e2e2e2);
-  border-radius: 8px;
+  border-radius: var(--ui-radius-lg);
+  background: var(--vp-c-bg-soft);
   padding: 0;
   margin-bottom: 1.25rem;
 }
@@ -613,26 +608,15 @@ onUnmounted(() => {
   color: var(--vp-c-text-2, #666);
 }
 
-select,
-input[type='number'],
-input[type='text'] {
-  border: 1px solid var(--vp-c-divider, #ddd);
-  border-radius: 6px;
-  padding: 5px 8px;
-  font-size: 13px;
-  background: var(--vp-c-bg, #fff);
-  color: var(--vp-c-text-1, #213547);
-  width: 100%;
-}
-
 .row-inline {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.row-inline input {
+.row-inline .ui-input {
   flex: 1;
+  width: 100%;
 }
 
 .hint {
@@ -660,66 +644,18 @@ input[type='text'] {
 }
 
 .army-color {
-  width: 36px;
-  height: 30px;
-  padding: 2px;
-  border-radius: 4px;
+  flex: none;
+  width: var(--ui-control-h);
+  height: var(--ui-control-h);
+  padding: 3px;
+  background: var(--ui-control-bg);
+  border: 1px solid var(--ui-control-border);
+  border-radius: var(--ui-radius);
   cursor: pointer;
-}
-
-.icon-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: 1px solid var(--vp-c-divider, #ddd);
-  background: transparent;
-  cursor: pointer;
-  font-size: 16px;
-  color: var(--vp-c-text-2, #666);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.icon-btn:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-
-.small-btn {
-  font-size: 12px;
-  padding: 4px 10px;
-  border: 1px solid var(--vp-c-divider, #ddd);
-  border-radius: 6px;
-  background: transparent;
-  cursor: pointer;
-  color: var(--vp-c-text-1, #213547);
-}
-
-.small-btn:hover {
-  background: var(--vp-c-bg-soft, #f6f6f6);
 }
 
 .run-btn {
   margin: 0 1rem 1rem;
-  padding: 8px 20px;
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: 8px;
-  border: none;
-  background: var(--vp-c-indigo-3, #3451b2);
-  color: #fff;
-  cursor: pointer;
-}
-
-.run-btn:hover {
-  opacity: 0.9;
-  background: var(--vp-c-indigo-2, #3451b2);
-}
-
-.run-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 /* Progress */
@@ -734,7 +670,7 @@ input[type='text'] {
 
 .progress-bar {
   height: 100%;
-  background: var(--vp-c-brand, #3451b2);
+  background: var(--vp-c-brand-3);
   transition: width 0.2s;
 }
 
@@ -781,19 +717,8 @@ input[type='text'] {
   min-width: 24px;
 }
 
-.filter-btn {
-  font-size: 12px;
-  padding: 3px 10px;
-  border: 1px solid var(--vp-c-divider, #ddd);
-  border-radius: 20px;
-  background: transparent;
-  cursor: pointer;
-  color: var(--vp-c-text-1, #213547);
-}
-
-.filter-btn.active {
-  background: var(--vp-c-indigo-3, #3451b2);
-  color: #fff;
+.cell-slider {
+  width: 120px;
 }
 
 /* Stats */

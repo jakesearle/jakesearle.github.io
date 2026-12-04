@@ -1,58 +1,36 @@
 /**
- * Customize default theme styling by overriding CSS variables:
+ * Site-wide look: palette, type, and the tokens the shared UI kit
+ * (components/ui) is built on. VitePress's own variables are documented at
  * https://github.com/vuejs/vitepress/blob/main/src/client/theme-default/styles/vars.css
- */
+ *
+ * To re-skin the whole site, change the brand scale below — every button,
+ * link, focus ring and active state follows it.
+ * -------------------------------------------------------------------------- */
 
 /**
  * Colors
  *
- * Each colors have exact same color scale system with 3 levels of solid
- * colors with different brightness, and 1 soft color.
- *
- * - `XXX-1`: The most solid color used mainly for colored text. It must
- *   satisfy the contrast ratio against when used on top of `XXX-soft`.
- *
- * - `XXX-2`: The color used mainly for hover state of the button.
- *
- * - `XXX-3`: The color for solid background, such as bg color of the button.
- *   It must satisfy the contrast ratio with pure white (#ffffff) text on
- *   top of it.
- *
- * - `XXX-soft`: The color used for subtle background such as custom container
- *   or badges. It must satisfy the contrast ratio when putting `XXX-1` colors
- *   on top of it.
- *
- *   The soft color must be semi transparent alpha channel. This is crucial
- *   because it allows adding multiple "soft" colors on top of each other
- *   to create a accent, such as when having inline code block inside
- *   custom containers.
- *
- * - `default`: The color used purely for subtle indication without any
- *   special meanings attached to it such as bg color for menu hover state.
- *
- * - `brand`: Used for primary brand colors, such as link text, button with
- *   brand theme, etc.
- *
- * - `tip`: Used to indicate useful information. The default theme uses the
- *   brand color for this by default.
- *
- * - `warning`: Used to indicate warning to the users. Used in custom
- *   container, badges, etc.
- *
- * - `danger`: Used to show error, or dangerous message to the users. Used
- *   in custom container, badges, etc.
+ * `XXX-1` is for colored text, `XXX-2` for hover, `XXX-3` for solid
+ * backgrounds under white text, and `XXX-soft` a translucent tint.
  * -------------------------------------------------------------------------- */
 
 :root {
+  /* A garden green, deep enough for white text on solid buttons. */
+  --vp-c-brand-1: #18794e;
+  --vp-c-brand-2: #1d8c5b;
+  --vp-c-brand-3: #18794e;
+  --vp-c-brand-soft: rgba(24, 121, 78, 0.12);
+
+  /* Slightly warm neutrals so the light theme feels less clinical. */
+  --vp-c-bg-alt: #f6f5f1;
+  --vp-c-bg-soft: #f6f5f1;
+  --vp-c-divider: #e6e4de;
+  --vp-c-border: #d3d1ca;
+
   --vp-c-default-1: var(--vp-c-gray-1);
   --vp-c-default-2: var(--vp-c-gray-2);
   --vp-c-default-3: var(--vp-c-gray-3);
   --vp-c-default-soft: var(--vp-c-gray-soft);
-
-  --vp-c-brand-1: var(--vp-c-indigo-1);
-  --vp-c-brand-2: var(--vp-c-indigo-2);
-  --vp-c-brand-3: var(--vp-c-indigo-3);
-  --vp-c-brand-soft: var(--vp-c-indigo-soft);
 
   --vp-c-tip-1: var(--vp-c-brand-1);
   --vp-c-tip-2: var(--vp-c-brand-2);
@@ -70,8 +48,123 @@
   --vp-c-danger-soft: var(--vp-c-red-soft);
 }
 
+.dark {
+  --vp-c-brand-1: #4fd69a;
+  --vp-c-brand-2: #2f9e69;
+  --vp-c-brand-3: #227a51;
+  --vp-c-brand-soft: rgba(79, 214, 154, 0.14);
+
+  --vp-c-bg-alt: #161618;
+  --vp-c-bg-soft: #202127;
+  --vp-c-divider: #2e2e32;
+  --vp-c-border: #3c3f44;
+}
+
 /**
- * Component: Button
+ * Typography
+ * -------------------------------------------------------------------------- */
+
+:root {
+  --vp-font-family-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+}
+
+.vp-doc h1,
+.vp-doc h2,
+.VPHero .name,
+.VPNavBarTitle .title {
+  font-family: var(--vp-font-family-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+
+.vp-doc h1 {
+  font-weight: 650;
+}
+
+.vp-doc h2 {
+  font-weight: 600;
+}
+
+.VPNavBarTitle .title {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.vp-doc a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.vp-doc a:hover {
+  text-decoration-thickness: 2px;
+}
+
+::selection {
+  background-color: var(--vp-c-brand-soft);
+}
+
+/**
+ * Tables: rounded and borderless on the outside, like the rest of the kit.
+ * -------------------------------------------------------------------------- */
+
+.vp-doc table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--ui-radius-lg);
+  overflow: hidden;
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: none;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc tr:last-child td {
+  border-bottom: none;
+}
+
+.vp-doc tr:nth-child(2n) {
+  background-color: transparent;
+}
+
+/**
+ * UI kit tokens (components/ui)
+ * -------------------------------------------------------------------------- */
+
+:root {
+  --ui-radius-sm: 6px;
+  --ui-radius: 8px;
+  --ui-radius-lg: 12px;
+
+  --ui-control-h-sm: 30px;
+  --ui-control-h: 36px;
+  --ui-control-h-lg: 44px;
+
+  --ui-surface: var(--vp-c-bg);
+  --ui-surface-soft: var(--vp-c-bg-soft);
+  --ui-surface-raised: #ffffff;
+  --ui-control-bg: #ffffff;
+  --ui-control-border: var(--vp-c-border);
+  --ui-control-hover-border: #a9a7a0;
+
+  --ui-focus-ring: 0 0 0 3px color-mix(in srgb, var(--vp-c-brand-1) 30%, transparent);
+  --ui-shadow-sm: 0 1px 2px rgba(20, 20, 10, 0.06);
+  --ui-shadow: 0 1px 2px rgba(20, 20, 10, 0.05), 0 4px 14px rgba(20, 20, 10, 0.05);
+  --ui-transition: 0.15s ease;
+}
+
+.dark {
+  --ui-surface-raised: #2b2c33;
+  --ui-control-bg: #1f2026;
+  --ui-control-hover-border: #575a61;
+  --ui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --ui-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+/**
+ * Component: Button (VitePress's own hero/home buttons)
  * -------------------------------------------------------------------------- */
 
 :root {
@@ -92,10 +185,36 @@
 
 :root {
   --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: -webkit-linear-gradient(120deg, #bd34fe 30%, #41d1ff);
+  --vp-home-hero-name-background: linear-gradient(115deg, #18794e 10%, #3b9e8f 55%, #c08a2e 100%);
 
-  --vp-home-hero-image-background-image: linear-gradient(-45deg, #bd34fe 50%, #47caff 50%);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, #4fd69a 50%, #e8b04b 50%);
   --vp-home-hero-image-filter: blur(44px);
+}
+
+.dark {
+  --vp-home-hero-name-background: linear-gradient(115deg, #4fd69a 10%, #6cc8c0 55%, #e8b04b 100%);
+}
+
+.VPHero .name {
+  font-weight: 700;
+  padding-bottom: 0.08em;
+}
+
+.VPFeature {
+  transition:
+    border-color var(--ui-transition),
+    transform var(--ui-transition),
+    box-shadow var(--ui-transition);
+}
+
+.VPFeature.link:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ui-shadow);
+}
+
+.VPFeature .title {
+  font-family: var(--vp-font-family-display);
+  font-size: 18px;
 }
 
 @media (min-width: 640px) {
@@ -119,6 +238,10 @@
   --vp-custom-block-tip-text: var(--vp-c-text-1);
   --vp-custom-block-tip-bg: var(--vp-c-brand-soft);
   --vp-custom-block-tip-code-bg: var(--vp-c-brand-soft);
+}
+
+.vp-doc .custom-block {
+  border-radius: var(--ui-radius-lg);
 }
 
 /**

@@ -1,8 +1,9 @@
 <template>
   <div class="address-search">
-    <input
+    <UiInput
       v-model="query"
       type="text"
+      size="lg"
       class="input-box"
       placeholder="Enter address..."
       @input="onInput"
@@ -26,6 +27,7 @@
 
 <script setup>
 import { ref, watch } from 'vue';
+import { UiInput } from '../ui';
 
 const query = ref('');
 const suggestions = ref([]);
@@ -116,19 +118,6 @@ watch(query, () => {
 
 .input-box {
   width: 100%;
-  padding: 8px;
-  font-size: 16px;
-  color: var(--vp-c-text);
-  background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 4px;
-  box-sizing: border-box;
-}
-
-.input-box:focus {
-  outline: none;
-  border-color: var(--vp-c-brand);
-  box-shadow: 0 0 0 2px var(--vp-c-brand-light);
 }
 
 .suggestions {
@@ -139,23 +128,26 @@ watch(query, () => {
   z-index: 1000;
   max-height: 240px;
   overflow-y: auto;
-  background-color: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-border);
-  border-radius: 4px;
-  margin-top: 2px;
-  padding: 0;
+  background-color: var(--ui-surface-raised);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--ui-radius);
+  box-shadow: var(--ui-shadow);
+  margin-top: 4px;
+  padding: 4px;
   list-style: none;
 }
 
 .suggestions li {
-  padding: 8px;
+  padding: 8px 10px;
+  border-radius: var(--ui-radius-sm);
+  font-size: 0.9rem;
   cursor: pointer;
-  color: var(--vp-c-text);
+  color: var(--vp-c-text-1);
 }
 
 .suggestions li:hover,
 .suggestions li.highlighted {
-  background-color: var(--vp-c-bg-alt);
-  color: var(--vp-c-text);
+  background-color: var(--vp-c-default-soft);
+  color: var(--vp-c-text-1);
 }
 </style>

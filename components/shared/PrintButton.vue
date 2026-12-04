@@ -1,4 +1,6 @@
-<script setup>
+<script setup lang="ts">
+import { UiButton } from '../ui';
+
 function print() {
   if (typeof window !== 'undefined') {
     window.print();
@@ -7,23 +9,11 @@ function print() {
 </script>
 
 <template>
-  <button class="print-btn" @click="print">Print / Save as PDF</button>
+  <UiButton class="print-btn" @click="print">Print / Save as PDF</UiButton>
 </template>
 
 <style scoped>
 .print-btn {
-  background-color: var(--vp-button-brand-bg);
-  color: var(--vp-button-brand-text);
-  border-radius: 8px;
-  padding: 6px 16px;
-  border: none;
-  cursor: pointer;
   margin-top: 16px;
-}
-
-@media print {
-  .print-btn {
-    display: none;
-  }
 }
 </style>

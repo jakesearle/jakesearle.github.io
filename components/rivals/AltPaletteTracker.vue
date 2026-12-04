@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import data from '../../rivals/palettes/palettes.json';
+import { UiButton, UiCheckbox, UiInput } from '../ui';
 import {
   exportOwned,
   importOwned,
@@ -266,48 +267,42 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
 
       <template v-if="tab !== 'settings'">
         <div class="pills" role="group" aria-label="Character">
-          <button
-            type="button"
-            :aria-pressed="filter.character === 'all'"
+          <UiButton
+            size="sm"
+            class="pill"
+            :pressed="filter.character === 'all'"
             @click="filter.character = 'all'"
           >
             All
-          </button>
-          <button
+          </UiButton>
+          <UiButton
             v-for="c in characters"
             :key="c"
-            type="button"
-            :aria-pressed="filter.character === c"
+            size="sm"
+            class="pill has-stock"
+            :pressed="filter.character === c"
             @click="filter.character = c"
           >
             <img class="stock" :src="icons[c]" alt="" />
             {{ c }}
-          </button>
+          </UiButton>
         </div>
         <div class="row">
-          <input
+          <UiInput
             v-model="filter.query"
+            size="sm"
+            class="search"
             type="search"
             placeholder="Search a palette, skin, character or unlock (Level 50, event…)"
             aria-label="Search palettes, skins, characters or how they unlock"
           />
-          <label>
-            <input v-model="filter.hideDefault" type="checkbox" />
-            Hide Default skin palettes
-          </label>
+          <UiCheckbox v-model="filter.hideDefault">Hide Default skin palettes</UiCheckbox>
           <template v-if="tab === 'skins'">
-            <label>
-              <input v-model="filter.hideUnowned" type="checkbox" />
-              Hide unowned skins
-            </label>
-            <label>
-              <input v-model="filter.hideBought" type="checkbox" />
-              Hide bought palettes
-            </label>
-            <label>
-              <input v-model="filter.hideEmpty" type="checkbox" />
+            <UiCheckbox v-model="filter.hideUnowned">Hide unowned skins</UiCheckbox>
+            <UiCheckbox v-model="filter.hideBought">Hide bought palettes</UiCheckbox>
+            <UiCheckbox v-model="filter.hideEmpty">
               Hide skins with no Coin Shop palettes
-            </label>
+            </UiCheckbox>
           </template>
         </div>
       </template>
@@ -332,7 +327,7 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
         </template>
         <template v-else>
           <p>Tick the skins you own, and their Coin Shop palettes show up here.</p>
-          <button type="button" class="primary" @click="tab = 'skins'">Go to My skins</button>
+          <UiButton variant="primary" @click="tab = 'skins'">Go to My skins</UiButton>
         </template>
       </div>
       <p v-else-if="!lookoutCards.length" class="muted">Nothing matches.</p>
@@ -349,18 +344,17 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
           />
           <img class="want-img" :src="a.palette.image" alt="" loading="lazy" />
           <!-- "Pink Leopard"; the stock icon already names the character. -->
-          <span class="want-palette">{{
-            t.skin.name === 'Default' ? a.palette.name : `${a.palette.name} ${t.skin.name}`
-          }}</span>
+          <span class="want-palette">
+            {{ t.skin.name === 'Default' ? a.palette.name : `${a.palette.name} ${t.skin.name}` }}
+          </span>
           <span class="want-foot">
-            <button
-              type="button"
-              class="want-done"
+            <UiButton
+              size="sm"
               :aria-label="`Mark ${t.character} ${t.skin.name} ${a.palette.name} as bought`"
               @click="toggleBought(a.key)"
             >
               Bought ✓
-            </button>
+            </UiButton>
           </span>
         </article>
       </div>
@@ -389,12 +383,11 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
               class="skin-head"
               :title="t.ownedByDefault ? 'Everyone has this skin' : undefined"
             >
-              <input
-                type="checkbox"
-                :checked="isOwned(t, owned)"
+              <UiCheckbox
+                :model-value="isOwned(t, owned)"
                 :disabled="t.ownedByDefault"
                 :aria-label="`I own ${t.character}'s ${t.skin.name} skin`"
-                @change="toggleOwned(t.key)"
+                @update:model-value="toggleOwned(t.key)"
               />
               <img class="base" :src="t.base.image" alt="" loading="lazy" />
               <span class="skin-text">
@@ -442,7 +435,7 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
       class="settings"
     >
       <div v-for="m in MACROS" :key="m.id" class="setting">
-        <button type="button" class="secondary" @click="runMacro(m)">{{ m.label }}</button>
+        <UiButton @click="runMacro(m)">{{ m.label }}</UiButton>
         <p class="muted">{{ m.hint }}</p>
         <p v-if="macroStatus?.id === m.id" class="status" role="status">
           {{ macroStatus.text }}
@@ -458,16 +451,14 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
       </div>
 
       <div class="setting">
-        <button type="button" class="secondary" @click="downloadOwned">Export owned skins</button>
+        <UiButton @click="downloadOwned">Export owned skins</UiButton>
         <p class="muted">
           Downloads the skins you've ticked and the palettes you've bought, as a JSON file.
         </p>
       </div>
 
       <div class="setting">
-        <button type="button" class="secondary" @click="importInput?.click()">
-          Import owned skins
-        </button>
+        <UiButton @click="importInput?.click()">Import owned skins</UiButton>
         <input
           ref="importInput"
           type="file"
@@ -565,33 +556,13 @@ const scrapedNote = `Palette data from each character's page on dragdown.wiki, l
   gap: 4px;
 }
 
-.pills button {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  border: 1px solid var(--vp-c-divider);
+.ui-btn.pill {
   border-radius: 999px;
-  padding: 2px 10px 2px 4px;
-  font-size: 13px;
-  white-space: nowrap;
-  color: var(--vp-c-text-1);
 }
 
-.pills button:first-child {
-  padding-left: 10px;
-}
-
-/* White text needs a dark enough pill: brand-1 is the darkest brand shade in
-   light mode but the lightest in dark mode, where brand-3 is darker. */
-.pills button[aria-pressed='true'] {
-  background: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
-  color: var(--vp-c-white);
-}
-
-.dark .pills button[aria-pressed='true'] {
-  background: var(--vp-c-brand-3);
-  border-color: var(--vp-c-brand-3);
+.ui-btn.pill.has-stock {
+  padding-left: 4px;
+  gap: 4px;
 }
 
 img.stock {
@@ -610,21 +581,13 @@ img.stock {
   color: var(--vp-c-text-2);
 }
 
-.row input[type='search'] {
+.row .search {
   flex: 1 1 260px;
-  min-width: 0;
-  padding: 5px 10px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  background: var(--vp-c-bg-soft);
-  font-size: 14px;
 }
 
-.row label {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  cursor: pointer;
+.row .ui-check {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
 }
 
 /* ── Shared ───────────────────────────────────────────────── */
@@ -680,33 +643,6 @@ img.stock {
   text-decoration: underline;
 }
 
-button.primary,
-button.secondary {
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-button.primary {
-  color: var(--vp-c-white);
-  background: var(--vp-c-brand-1);
-}
-
-.dark button.primary {
-  background: var(--vp-c-brand-3);
-}
-
-button.secondary {
-  border: 1px solid var(--vp-c-divider);
-  background: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-1);
-}
-
-button.secondary:hover {
-  border-color: var(--vp-c-brand-1);
-}
-
 /* ── Look out for ─────────────────────────────────────────── */
 .fresh-note {
   display: flex;
@@ -744,7 +680,7 @@ button.secondary:hover {
   align-items: center;
   padding: 8px 6px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
+  border-radius: var(--ui-radius-lg);
   background: var(--vp-c-bg-soft);
   text-align: center;
   line-height: 1.3;
@@ -763,21 +699,6 @@ button.secondary:hover {
 .want-foot {
   margin-top: auto;
   padding-top: 8px;
-}
-
-.want-done {
-  padding: 2px 10px;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--vp-c-text-2);
-}
-
-.want-done:hover {
-  color: var(--vp-c-white);
-  background: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
 }
 
 .want-new {
@@ -850,17 +771,6 @@ button.secondary:hover {
   align-items: center;
   cursor: pointer;
   min-width: 0;
-}
-
-.skin-head input {
-  accent-color: var(--vp-c-brand-1);
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-
-.skin-head input:disabled {
-  cursor: default;
 }
 
 img.base {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { UiButton, UiField, UiInput, UiTextarea } from '../ui';
 import {
   UNKNOWN,
   FILLED,
@@ -245,32 +246,30 @@ function lineIsFull(kind: 'row' | 'col', index: number): boolean {
       <summary>Puzzle</summary>
 
       <div class="config-grid">
-        <div class="cfg-group">
-          <label class="cfg-label">Rows</label>
-          <input v-model.number="rows" type="number" min="1" max="40" />
-        </div>
-        <div class="cfg-group">
-          <label class="cfg-label">Columns</label>
-          <input v-model.number="cols" type="number" min="1" max="40" />
-        </div>
-        <div class="cfg-group">
-          <label class="cfg-label">Row clues — one row per line, top to bottom</label>
-          <textarea
+        <UiField label="Rows">
+          <UiInput v-model.number="rows" type="number" min="1" max="40" />
+        </UiField>
+        <UiField label="Columns">
+          <UiInput v-model.number="cols" type="number" min="1" max="40" />
+        </UiField>
+        <UiField label="Row clues — one row per line, top to bottom">
+          <UiTextarea
             v-model="rowText"
             rows="6"
+            mono
             spellcheck="false"
             placeholder="3 1&#10;1 1"
-          ></textarea>
-        </div>
-        <div class="cfg-group">
-          <label class="cfg-label">Column clues — one column per line, left to right</label>
-          <textarea
+          />
+        </UiField>
+        <UiField label="Column clues — one column per line, left to right">
+          <UiTextarea
             v-model="colText"
             rows="6"
+            mono
             spellcheck="false"
             placeholder="2&#10;1 1 1"
-          ></textarea>
-        </div>
+          />
+        </UiField>
       </div>
 
       <div v-if="problems.length" class="problems">
@@ -283,16 +282,16 @@ function lineIsFull(kind: 'row' | 'col', index: number): boolean {
       </div>
 
       <div class="button-row">
-        <button class="small-btn" @click="loadSample">Load sample</button>
+        <UiButton size="sm" @click="loadSample">Load sample</UiButton>
       </div>
     </details>
 
     <div class="button-row main-actions">
-      <button class="run-btn" @click="applyBest">Solve next line</button>
-      <button class="small-btn" @click="solveLogically">Solve as far as logic goes</button>
-      <button class="small-btn" @click="solveFully">Full solve</button>
-      <button class="small-btn" :disabled="!history.length" @click="undo">Undo</button>
-      <button class="small-btn" @click="clearGrid">Clear grid</button>
+      <UiButton variant="primary" @click="applyBest">Solve next line</UiButton>
+      <UiButton @click="solveLogically">Solve as far as logic goes</UiButton>
+      <UiButton @click="solveFully">Full solve</UiButton>
+      <UiButton variant="ghost" :disabled="!history.length" @click="undo">Undo</UiButton>
+      <UiButton variant="ghost" @click="clearGrid">Clear grid</UiButton>
     </div>
 
     <div class="board-and-hints">
@@ -407,7 +406,8 @@ function lineIsFull(kind: 'row' | 'col', index: number): boolean {
 /* Config panel */
 .config-panel {
   border: 1px solid var(--vp-c-divider, #e2e2e2);
-  border-radius: 8px;
+  border-radius: var(--ui-radius-lg);
+  background: var(--vp-c-bg-soft);
   padding: 0;
   margin-bottom: 1.25rem;
 }
@@ -442,33 +442,6 @@ function lineIsFull(kind: 'row' | 'col', index: number): boolean {
   padding: 1rem;
 }
 
-.cfg-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.cfg-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--vp-c-text-2, #666);
-}
-
-input,
-textarea {
-  border: 1px solid var(--vp-c-divider, #e2e2e2);
-  border-radius: 6px;
-  padding: 0.35rem 0.5rem;
-  background: var(--vp-c-bg, #fff);
-  color: var(--vp-c-text-1, #213547);
-  font-size: 14px;
-}
-
-textarea {
-  font-family: var(--vp-font-family-mono, monospace);
-  resize: vertical;
-}
-
 .problems {
   margin: 0 1rem 1rem;
   padding: 0.6rem 0.8rem;
@@ -488,29 +461,6 @@ textarea {
 .main-actions {
   padding: 0 0 1rem;
   align-items: center;
-}
-
-.run-btn,
-.small-btn {
-  border: 1px solid var(--vp-c-divider, #e2e2e2);
-  border-radius: 6px;
-  padding: 0.4rem 0.8rem;
-  font-size: 13px;
-  cursor: pointer;
-  background: var(--vp-c-bg-soft, #f6f6f7);
-  color: var(--vp-c-text-1, #213547);
-}
-
-.run-btn {
-  background: var(--vp-c-brand-1, #3451b2);
-  border-color: var(--vp-c-brand-1, #3451b2);
-  color: #fff;
-  font-weight: 500;
-}
-
-.small-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 .message {

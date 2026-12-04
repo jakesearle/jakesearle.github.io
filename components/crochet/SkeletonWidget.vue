@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch, onMounted } from 'vue';
+import { UiButton, UiField, UiFileButton, UiInput, UiPanel, UiSlider } from '../ui';
 
 const imageUrl = ref<string | null>(null);
 const container = ref<HTMLDivElement | null>(null);
@@ -122,62 +123,51 @@ function getLengthCm(index: number) {
 
 <template>
   <div class="spine-widget">
-    <input type="file" accept="image/*" @change="handleUpload" />
-    <div class="controls">
-      <div class="line-output">
-        <label class="text-box">
-          x1
-          <input v-model.number="lines[0][0].x" type="number" step="0.001" min="0" max="1" />
-        </label>
-        <label class="text-box">
-          y1
-          <input v-model.number="lines[0][0].y" type="number" step="0.001" min="0" max="1" />
-        </label>
-        <label class="text-box">
-          x2
-          <input v-model.number="lines[0][1].x" type="number" step="0.001" min="0" max="1" />
-        </label>
-        <label class="text-box">
-          y2
-          <input v-model.number="lines[0][1].y" type="number" step="0.001" min="0" max="1" />
-        </label>
-        <label class="text-box">
-          Spine length (cm)
-          <input v-model.number="spineLengthCm" type="number" step="0.1" placeholder="6" />
-        </label>
+    <UiPanel class="controls">
+      <div class="control-row">
+        <UiFileButton accept="image/*" @change="handleUpload">Choose image</UiFileButton>
       </div>
-      <div v-for="(line, index) in lines.slice(1)" :key="index" class="line-output">
-        <div class="text-boxes">
-          <label class="text-box">
-            x1
-            <input v-model.number="line[0].x" type="number" step="0.001" min="0" max="1" />
-          </label>
-          <label class="text-box">
-            y1
-            <input v-model.number="line[0].y" type="number" step="0.001" min="0" max="1" />
-          </label>
-          <label class="text-box">
-            x2
-            <input v-model.number="line[1].x" type="number" step="0.001" min="0" max="1" />
-          </label>
-          <label class="text-box">
-            y2
-            <input v-model.number="line[1].y" type="number" step="0.001" min="0" max="1" />
-          </label>
-          <label class="text-box">
-            Spine length (cm)
-            <input type="number" :value="getLengthCm(index + 1).toFixed(1)" readonly />
-          </label>
-        </div>
+      <div class="control-row">
+        <UiField label="x1">
+          <UiInput v-model.number="lines[0][0].x" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="y1">
+          <UiInput v-model.number="lines[0][0].y" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="x2">
+          <UiInput v-model.number="lines[0][1].x" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="y2">
+          <UiInput v-model.number="lines[0][1].y" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="Spine length (cm)">
+          <UiInput v-model.number="spineLengthCm" type="number" step="0.1" placeholder="6" />
+        </UiField>
       </div>
-      <div class="spine-controls">
-        <button @click="addSpine">Add Spine</button>
+      <div v-for="(line, index) in lines.slice(1)" :key="index" class="control-row">
+        <UiField label="x1">
+          <UiInput v-model.number="line[0].x" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="y1">
+          <UiInput v-model.number="line[0].y" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="x2">
+          <UiInput v-model.number="line[1].x" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="y2">
+          <UiInput v-model.number="line[1].y" type="number" step="0.001" min="0" max="1" />
+        </UiField>
+        <UiField label="Spine length (cm)">
+          <UiInput type="number" :model-value="getLengthCm(index + 1).toFixed(1)" readonly />
+        </UiField>
       </div>
-      <div class="slider">
-        <label>Overlay Opacity: {{ overlayOpacity.toFixed(2) }}</label>
-        <input v-model.number="overlayOpacity" type="range" min="0" max="1" step="0.01" />
+      <div class="control-row">
+        <UiButton size="sm" @click="addSpine">+ Add spine</UiButton>
       </div>
-    </div>
+      <UiField class="slider" :label="`Overlay opacity: ${overlayOpacity.toFixed(2)}`">
+        <UiSlider v-model.number="overlayOpacity" min="0" max="1" step="0.01" />
+      </UiField>
+    </UiPanel>
 
     <div
       v-if="imageUrl"
@@ -218,53 +208,26 @@ function getLengthCm(index: number) {
 </template>
 
 <style scoped>
-.controls .line-output {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
-
-.controls .text-box {
+.controls {
   display: flex;
   flex-direction: column;
-  font-size: 0.9rem;
-}
-
-.text-box .json-output {
-  padding: 0.5rem;
-  width: 400px;
-  height: 40px;
-}
-
-.controls .text-boxes {
-  display: flex;
   gap: 1rem;
-  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.control-row {
+  display: flex;
   flex-wrap: wrap;
-  margin-bottom: 1rem;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
 }
 
-.controls .text-box input {
-  margin-top: 0.25rem;
-  width: 100px;
-  padding: 0.4rem 0.5rem;
-  border-radius: 8px;
-  border: 1px solid var(--vp-c-border);
-  background: var(--vp-c-bg);
-}
-
-.controls input:focus {
-  outline: none;
-  border-color: var(--vp-c-brand-1);
-  box-shadow: 0 0 0 2px var(--vp-c-brand-soft);
+.control-row .ui-input {
+  width: 110px;
 }
 
 .slider {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
+  width: 100%;
 }
 
 .computed {
@@ -274,10 +237,6 @@ function getLengthCm(index: number) {
 
 .spine-widget {
   margin-top: 1rem;
-}
-
-input[type='file'] {
-  margin-bottom: 1rem;
 }
 
 .image-container {
@@ -312,21 +271,6 @@ input[type='file'] {
 
 circle {
   pointer-events: all;
-}
-
-.controls {
-  margin-bottom: 1rem;
-}
-
-.controls input {
-  /* margin-left: 0.5rem; */
-  /* width: 70px; */
-  padding: 0.3rem;
-  padding-left: 0.5rem;
-  border-radius: 6px;
-  border: 1px solid var(--vp-c-border);
-  background: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
 }
 
 .instructions {
@@ -371,17 +315,6 @@ circle {
 .debug-table th {
   background-color: var(--vp-c-bg-soft);
   color: var(--vp-c-text-2);
-}
-
-.spine-controls {
-  margin-top: 0.75rem;
-}
-
-.spine-controls button {
-  padding: 0.4rem 0.75rem;
-  border-radius: 6px;
-  cursor: pointer;
-  border: 1px solid var(--vp-c-border);
 }
 
 @media print {
