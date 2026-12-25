@@ -1,6 +1,6 @@
 {
  "source": "https://dragdown.wiki/wiki/RoA2",
- "scraped": "2026-12-11",
+ "scraped": "2026-12-25",
  "characters": [
   {
    "name": "Absa",
@@ -821,6 +821,39 @@
        "image": "https://static.wikitide.net/dragdownwiki/thumb/2/2e/T_Bur_Primal_Gold_CSP.png/200px-T_Bur_Primal_Gold_CSP.png"
       }
      ]
+    },
+    {
+     "name": "Elizabeth Rose Bloodflame",
+     "rarity": "Epic",
+     "description": "Epic Tier skin available for purchase in the Hololive Bundle. It has custom VFX, SFX, and a custom victory theme.",
+     "wiki": "https://dragdown.wiki/wiki/RoA2/Burnette#Elizabeth_Rose_Bloodflame",
+     "palettes": [
+      {
+       "name": "Neutral",
+       "unlock": "Purchasable in the Bucks Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/d/d6/T_Bur_Hololive_Neutral_CSP.png/200px-T_Bur_Hololive_Neutral_CSP.png"
+      },
+      {
+       "name": "Blue",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/c/c5/T_Bur_Hololive_Blue_CSP.png/200px-T_Bur_Hololive_Blue_CSP.png"
+      },
+      {
+       "name": "Red",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/2/2d/T_Bur_Hololive_Red_CSP.png/200px-T_Bur_Hololive_Red_CSP.png"
+      },
+      {
+       "name": "Green",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/7/74/T_Bur_Hololive_Green_CSP.png/200px-T_Bur_Hololive_Green_CSP.png"
+      },
+      {
+       "name": "Gold",
+       "unlock": "Patreon - Golden Patron exclusive",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/a/ae/T_Bur_Hololive_Gold_CSP.png/200px-T_Bur_Hololive_Gold_CSP.png"
+      }
+     ]
     }
    ]
   },
@@ -1208,6 +1241,11 @@
        "name": "Tactical",
        "unlock": "Purchasable in the Coin Shop",
        "image": "https://static.wikitide.net/dragdownwiki/thumb/e/ee/T_Cla_Ranger_Tactical_CSP.png/200px-T_Cla_Ranger_Tactical_CSP.png"
+      },
+      {
+       "name": "Fusion",
+       "unlock": "Purchased from Fusion Invitational online store",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/8/8a/T_Cla_Ranger_Fusion_CSP.png/200px-T_Cla_Ranger_Fusion_CSP.png"
       }
      ]
     },
@@ -1631,6 +1669,39 @@
        "name": "Gold",
        "unlock": "Patreon - Golden Patron exclusive",
        "image": "https://static.wikitide.net/dragdownwiki/thumb/6/6d/T_Cla_Catzerker_Gold_CSP.png/200px-T_Cla_Catzerker_Gold_CSP.png"
+      }
+     ]
+    },
+    {
+     "name": "Shiori Novella",
+     "rarity": "Epic",
+     "description": "Epic Tier skin available for purchase in the Hololive Bundle. It has custom VFX, SFX, and a custom victory theme.",
+     "wiki": "https://dragdown.wiki/wiki/RoA2/Clairen#Shiori_Novella",
+     "palettes": [
+      {
+       "name": "Neutral",
+       "unlock": "Purchasable in the Bucks Shop",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/4/49/T_Cla_Hololive_Neutral_CSP.png/200px-T_Cla_Hololive_Neutral_CSP.png"
+      },
+      {
+       "name": "Blue",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/1/12/T_Cla_Hololive_Blue_CSP.png/200px-T_Cla_Hololive_Blue_CSP.png"
+      },
+      {
+       "name": "Red",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/0/02/T_Cla_Hololive_Red_CSP.png/200px-T_Cla_Hololive_Red_CSP.png"
+      },
+      {
+       "name": "Green",
+       "unlock": "Comes with purchase of this skin",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/b/b7/T_Cla_Hololive_Green_CSP.png/200px-T_Cla_Hololive_Green_CSP.png"
+      },
+      {
+       "name": "Gold",
+       "unlock": "Patreon - Golden Patron exclusive",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/9/98/T_Cla_Hololive_Gold_CSP.png/200px-T_Cla_Hololive_Gold_CSP.png"
       }
      ]
     }
@@ -5997,6 +6068,11 @@
        "name": "Gold",
        "unlock": "Patreon - Golden Patron exclusive",
        "image": "https://static.wikitide.net/dragdownwiki/thumb/c/c2/T_Lox_DarkFuture_Gold_CSP.png/200px-T_Lox_DarkFuture_Gold_CSP.png"
+      },
+      {
+       "name": "Fusion",
+       "unlock": "Purchased from Fusion Invitational online store",
+       "image": "https://static.wikitide.net/dragdownwiki/thumb/4/48/T_Lox_DarkFuture_Fusion_CSP.png/200px-T_Lox_DarkFuture_Fusion_CSP.png"
       }
      ]
     },
