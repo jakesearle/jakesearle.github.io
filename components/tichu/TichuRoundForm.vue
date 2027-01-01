@@ -10,10 +10,12 @@ import {
   type Game,
   type Round,
 } from '../../utils/tichu';
+import TichuAvatar from './TichuAvatar.vue';
 
 const props = defineProps<{
   game: Game;
   nameOf: (id: string) => string;
+  iconOf: (id: string) => string | undefined;
   /** Which round this is, counting from 1. */
   number: number;
   /** The round to edit. Leave out for a new one. */
@@ -76,6 +78,7 @@ function nudge(by: number) {
           :pressed="first === id"
           @click="first = id"
         >
+          <TichuAvatar :id="id" :name="nameOf(id)" :icon="iconOf(id)" />
           <span class="clip">{{ nameOf(id) }}</span>
         </UiButton>
       </div>

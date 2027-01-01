@@ -6,6 +6,8 @@ export type Call = 'tichu' | 'grand';
 export interface Player {
   id: string;
   name: string;
+  /** An emoji or any other single character, or empty to show their initial. */
+  icon: string;
 }
 
 export interface Round {
@@ -26,6 +28,18 @@ export interface Game {
   target: number;
   rounds: Round[];
   createdAt: number;
+}
+
+/** Matches the limit in firestore.rules. The longest standard emoji is 15. */
+const MAX_ICON_LENGTH = 16;
+
+/**
+ * The last character typed, so a new icon replaces the old one. Counts what people see as one
+ * character: flags and emoji with skin tones are several joined together.
+ */
+export function toIcon(text: string): string {
+  const last = [...new Intl.Segmenter().segment(text.trim())].at(-1)?.segment ?? '';
+  return last.length <= MAX_ICON_LENGTH ? last : '';
 }
 
 export type Score = Record<TeamId, number>;

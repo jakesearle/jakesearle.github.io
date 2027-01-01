@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { UiButton, UiDialog, UiField, UiInput } from '../ui';
-import { playerStats, type Game, type Player } from '../../utils/tichu';
+import { playerStats, toIcon, type Game, type Player } from '../../utils/tichu';
+import TichuAvatar from './TichuAvatar.vue';
 import TichuAddPlayer from './TichuAddPlayer.vue';
 
 const props = defineProps<{ games: Game[]; players: Player[] }>();
 const emit = defineEmits<{
   add: [name: string];
-  rename: [id: string, name: string];
+  update: [id: string, name: string, icon: string];
   remove: [id: string];
 }>();
 
@@ -19,6 +20,9 @@ const percent = (part: number, whole: number) =>
 
 const editing = ref<Player | null>(null);
 const name = ref('');
+const icon = ref('');
+/** Shortcuts. The box takes any emoji or character. */
+const ICONS = ['🐉', '🦅', '🐕', '🀄', '🦊', '🐼', '🐙', '🦄', '🍕', '🎲', '🔥', '👑'];
 const open = computed({
   get: () => !!editing.value,
   set: (isOpen) => {
@@ -37,12 +41,13 @@ const taken = computed(() =>
 function edit(player: Player) {
   editing.value = player;
   name.value = player.name;
+  icon.value = player.icon;
 }
 
 function save() {
   const trimmed = name.value.trim();
   if (!editing.value || !trimmed || taken.value) return;
-  emit('rename', editing.value.id, trimmed);
+  emit('update', editing.value.id, trimmed, icon.value);
   editing.value = null;
 }
 
@@ -58,6 +63,7 @@ function remove() {
 
     <article v-for="p in rows" :key="p.id" class="player">
       <header>
+        <TichuAvatar :id="p.id" :name="p.name" :icon="p.icon" />
         <strong class="name">{{ p.name }}</strong>
         <UiButton size="sm" variant="ghost" :aria-label="`Edit ${p.name}`" @click="edit(p)">
           Edit
@@ -88,6 +94,25 @@ function remove() {
         <UiField label="Name" :hint="taken ? 'That name is taken.' : undefined">
           <UiInput v-model="name" size="lg" maxlength="30" autocomplete="off" />
         </UiField>
+        <UiField label="Icon" hint="Any emoji or character. Leave empty to use their initial.">
+          <UiInput
+            :model-value="icon"
+            size="lg"
+            autocomplete="off"
+            @update:model-value="icon = toIcon(String($event ?? ''))"
+          />
+        </UiField>
+        <div class="icons" role="group" aria-label="Icon shortcuts">
+          <UiButton
+            v-for="e in ICONS"
+            :key="e"
+            class="emoji"
+            :pressed="icon === e"
+            @click="icon = e"
+          >
+            {{ e }}
+          </UiButton>
+        </div>
         <UiButton type="submit" variant="primary" size="lg" block :disabled="!name.trim() || taken">
           Save
         </UiButton>
@@ -117,10 +142,11 @@ function remove() {
 .player header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.6rem;
 }
 
 .name {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -148,6 +174,18 @@ dd {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.4rem;
+}
+
+.icons .emoji {
+  height: var(--ui-control-h-lg);
+  padding: 0;
+  font-size: 1.35rem;
 }
 
 .note {

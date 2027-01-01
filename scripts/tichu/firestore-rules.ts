@@ -91,6 +91,15 @@ describe('approved scorekeepers', () => {
     await assertFails(deleteDoc(doc(member, 'members/member')));
   });
 
+  it('can give a player an emoji, or clear it', async () => {
+    await assertSucceeds(updateDoc(doc(member, 'players/p1'), { name: 'Ann', icon: '🐉' }));
+    await assertSucceeds(updateDoc(doc(member, 'players/p1'), { icon: '👩🏽‍❤️‍💋‍👨🏽' }));
+    await assertSucceeds(updateDoc(doc(member, 'players/p1'), { icon: '' }));
+    await assertFails(updateDoc(doc(member, 'players/p1'), { icon: 'x'.repeat(17) }));
+    await assertFails(updateDoc(doc(member, 'players/p1'), { icon: 7 }));
+    await assertFails(updateDoc(doc(stranger, 'players/p1'), { icon: '🐉' }));
+  });
+
   it('cannot store extra details about a player', async () => {
     await assertFails(setDoc(doc(member, 'players/p2'), { name: 'Bob', email: 'b@example.com' }));
     await assertFails(setDoc(doc(member, 'players/p2'), { name: '' }));
