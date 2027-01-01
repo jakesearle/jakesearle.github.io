@@ -55,18 +55,19 @@ SKIP_PII_CHECK=1 git push ...      # or git push --no-verify
 
 ## Scripts
 
-| Command              | What it does                              |
-| -------------------- | ----------------------------------------- |
-| `npm run dev`        | Local dev server                          |
-| `npm run dev:host`   | Dev server exposed on the local network   |
-| `npm run build`      | Production build into `.vitepress/dist`   |
-| `npm run preview`    | Serve the production build                |
-| `npm test`           | Vitest in watch mode                      |
-| `npm run test:run`   | Vitest once (what CI runs)                |
-| `npm run typecheck`  | `vue-tsc --noEmit`                        |
-| `npm run lint`       | ESLint (`lint:fix` to autofix)            |
-| `npm run format`     | Prettier (`format:check` to verify only)  |
-| `npm run hooks:test` | Run the privacy scan against staged files |
+| Command              | What it does                                |
+| -------------------- | ------------------------------------------- |
+| `npm run dev`        | Local dev server                            |
+| `npm run dev:host`   | Dev server exposed on the local network     |
+| `npm run build`      | Production build into `.vitepress/dist`     |
+| `npm run preview`    | Serve the production build                  |
+| `npm test`           | Vitest in watch mode                        |
+| `npm run test:run`   | Vitest once (what CI runs)                  |
+| `npm run test:rules` | Check the Tichu database rules (needs Java) |
+| `npm run typecheck`  | `vue-tsc --noEmit`                          |
+| `npm run lint`       | ESLint (`lint:fix` to autofix)              |
+| `npm run format`     | Prettier (`format:check` to verify only)    |
+| `npm run hooks:test` | Run the privacy scan against staged files   |
 
 The Rivals 2 Alt Palette Tracker's data (`rivals/palettes/palettes.json`) is
 scraped from dragdown.wiki by `scripts/rivals2-skins/scrape_palettes.py`.
@@ -99,6 +100,9 @@ so each page only ships the widgets it renders.
 
 Buttons, inputs, dialogs and other controls come from the shared kit in `components/ui/`. See
 [docs/design-system.md](docs/design-system.md) for the look, the kit, and the decisions behind them.
+
+The [Tichu scorecard](docs/tichu.md) is the one page with a login and a database. Its setup and
+security notes are in `docs/tichu.md`.
 
 ## RoA2 Character Portraits
 

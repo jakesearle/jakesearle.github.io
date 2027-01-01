@@ -1,0 +1,10 @@
+{
+  "name": "Tichu Scorecard",
+  "short_name": "Tichu",
+  "start_url": "/tichu/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#18794e",
+  "icons": [{ "src": "/images/tichu-icon.png", "sizes": "512x512", "type": "image/png" }]
+}
