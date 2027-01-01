@@ -37,6 +37,13 @@ import type { Game, Player, Round } from './tichu';
 export type Status =
   'not-configured' | 'loading' | 'signed-out' | 'not-approved' | 'offline' | 'ready';
 
+/** Someone who can open the scorecard. Only an owner can add or remove them. */
+export interface Scorekeeper {
+  id: string;
+  name: string;
+  owner: boolean;
+}
+
 /** `VITE_TICHU_EMULATOR=1 npm run dev` uses local emulators and a fake login. */
 const useEmulator = import.meta.env.DEV && !!import.meta.env.VITE_TICHU_EMULATOR;
 
@@ -46,6 +53,8 @@ export function createTichuStore() {
   const uid = ref('');
   const players = shallowRef<Player[]>([]);
   const games = shallowRef<Game[]>([]);
+  const isOwner = ref(false);
+  const scorekeepers = shallowRef<Scorekeeper[]>([]);
   const unsyncedPlayers = ref(false);
   const unsyncedGames = ref(false);
   const unsynced = computed(() => unsyncedPlayers.value || unsyncedGames.value);
@@ -65,6 +74,7 @@ export function createTichuStore() {
 
   let stopMember = () => {};
   let stopData = () => {};
+  let stopScorekeepers = () => {};
 
   function fail(e: unknown) {
     console.error(e);
@@ -107,10 +117,29 @@ export function createTichuStore() {
     };
   }
 
+  function listenToScorekeepers() {
+    const stop = onSnapshot(
+      collection(db, 'members'),
+      (snap) => {
+        scorekeepers.value = snap.docs
+          .map((d) => ({ id: d.id, name: d.data().name ?? '', owner: d.data().owner === true }))
+          .sort((a, b) => Number(b.owner) - Number(a.owner) || a.name.localeCompare(b.name));
+      },
+      fail
+    );
+    stopScorekeepers = () => {
+      stop();
+      scorekeepers.value = [];
+      stopScorekeepers = () => {};
+    };
+  }
+
   if (config.apiKey) {
     onAuthStateChanged(auth, (user) => {
       stopMember();
       stopData();
+      stopScorekeepers();
+      isOwner.value = false;
       uid.value = user?.uid ?? '';
       if (!user) {
         status.value = 'signed-out';
@@ -122,6 +151,12 @@ export function createTichuStore() {
         doc(db, 'members', user.uid),
         { includeMetadataChanges: true },
         (snap) => {
+          const owner = snap.data()?.owner === true;
+          if (owner !== isOwner.value) {
+            isOwner.value = owner;
+            if (owner) listenToScorekeepers();
+            else stopScorekeepers();
+          }
           if (snap.exists()) {
             if (status.value !== 'ready') listenToData();
             status.value = 'ready';
@@ -162,6 +197,7 @@ export function createTichuStore() {
     error.value = '';
     stopMember();
     stopData();
+    stopScorekeepers();
     await authSignOut(auth);
     try {
       await terminate(db);
@@ -172,6 +208,14 @@ export function createTichuStore() {
     }
     // A terminated database can't be reused, so start fresh.
     location.reload();
+  }
+
+  function addScorekeeper(id: string, name: string) {
+    setDoc(doc(db, 'members', id), { name }).catch(fail);
+  }
+
+  function removeScorekeeper(id: string) {
+    deleteDoc(doc(db, 'members', id)).catch(fail);
   }
 
   function addPlayer(name: string): string {
@@ -209,6 +253,10 @@ export function createTichuStore() {
     players,
     games,
     unsynced,
+    isOwner,
+    scorekeepers,
+    addScorekeeper,
+    removeScorekeeper,
     signIn,
     signOut,
     addPlayer,

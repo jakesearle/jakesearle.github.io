@@ -106,8 +106,14 @@ function nudge(by: number) {
         </span>
       </div>
       <div class="stepper">
-        <UiButton size="lg" icon aria-label="5 fewer for the first team" @click="nudge(-5)">
-          −
+        <UiButton
+          size="lg"
+          icon
+          :disabled="cardsA >= MAX_CARDS"
+          :aria-label="`5 more for ${teamName(game.teamA)}`"
+          @click="nudge(5)"
+        >
+          +
         </UiButton>
         <UiSlider
           v-model.number="cardsA"
@@ -117,7 +123,13 @@ function nudge(by: number) {
           step="5"
           :aria-label="`Card points for ${teamName(game.teamA)}`"
         />
-        <UiButton size="lg" icon aria-label="5 more for the first team" @click="nudge(5)">
+        <UiButton
+          size="lg"
+          icon
+          :disabled="cardsA <= MIN_CARDS"
+          :aria-label="`5 more for ${teamName(game.teamB)}`"
+          @click="nudge(-5)"
+        >
           +
         </UiButton>
       </div>

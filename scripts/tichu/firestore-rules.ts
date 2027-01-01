@@ -27,6 +27,10 @@ const GAME = {
 };
 
 let env: RulesTestEnvironment;
+/** Shaped like a real Firebase user ID. */
+const NEW_ID = 'abcdefghijklmnopqrstuvwxyz12';
+
+let owner: Firestore;
 let member: Firestore;
 let stranger: Firestore;
 let anonymous: Firestore;
@@ -37,6 +41,7 @@ beforeAll(async () => {
     firestore: { rules: readFileSync('firestore.rules', 'utf8') },
   });
   const as = (uid: string) => env.authenticatedContext(uid).firestore() as unknown as Firestore;
+  owner = as('owner');
   member = as('member');
   stranger = as('stranger');
   anonymous = env.unauthenticatedContext().firestore() as unknown as Firestore;
@@ -46,6 +51,7 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore() as unknown as Firestore;
+    await setDoc(doc(db, 'members/owner'), { owner: true });
     await setDoc(doc(db, 'members/member'), {});
     await setDoc(doc(db, 'players/p1'), { name: 'Ann' });
     await setDoc(doc(db, 'games/g1'), GAME);
@@ -86,7 +92,11 @@ describe('approved scorekeepers', () => {
     await assertSucceeds(deleteDoc(doc(member, 'players/p1')));
   });
 
-  it('cannot approve other people', async () => {
+  it('cannot approve other people, see the list, or make themselves owner', async () => {
+    await assertFails(setDoc(doc(member, `members/${NEW_ID}`), { name: 'Eve' }));
+    await assertFails(getDocs(collection(member, 'members')));
+    await assertFails(updateDoc(doc(member, 'members/member'), { owner: true }));
+    await assertFails(setDoc(doc(member, 'members/member'), { owner: true }));
     await assertFails(setDoc(doc(member, 'members/stranger'), {}));
     await assertFails(deleteDoc(doc(member, 'members/member')));
   });
@@ -115,5 +125,35 @@ describe('approved scorekeepers', () => {
 
   it('cannot use collections the rules do not mention', async () => {
     await assertFails(setDoc(doc(member, 'other/x'), {}));
+  });
+});
+
+describe('the owner', () => {
+  it('can list, add and remove scorekeepers', async () => {
+    await assertSucceeds(getDocs(collection(owner, 'members')));
+    await assertSucceeds(setDoc(doc(owner, `members/${NEW_ID}`), { name: 'Bea' }));
+    await assertSucceeds(
+      getDocs(
+        collection(env.authenticatedContext(NEW_ID).firestore() as unknown as Firestore, 'games')
+      )
+    );
+    await assertSucceeds(deleteDoc(doc(owner, `members/${NEW_ID}`)));
+    await assertSucceeds(deleteDoc(doc(owner, 'members/member')));
+  });
+
+  it('cannot make more owners, remove an owner, or add a malformed entry', async () => {
+    await assertFails(setDoc(doc(owner, `members/${NEW_ID}`), { name: 'Bea', owner: true }));
+    await assertFails(updateDoc(doc(owner, 'members/member'), { owner: true }));
+    await assertFails(deleteDoc(doc(owner, 'members/owner')));
+    await assertFails(setDoc(doc(owner, 'members/too-short'), { name: 'Bea' }));
+    await assertFails(setDoc(doc(owner, `members/${NEW_ID}`), {}));
+  });
+
+  it('loses those powers when removed', async () => {
+    await env.withSecurityRulesDisabled((ctx) =>
+      deleteDoc(doc(ctx.firestore() as unknown as Firestore, 'members/owner'))
+    );
+    await assertFails(getDocs(collection(owner, 'members')));
+    await assertFails(setDoc(doc(owner, `members/${NEW_ID}`), { name: 'Bea' }));
   });
 });

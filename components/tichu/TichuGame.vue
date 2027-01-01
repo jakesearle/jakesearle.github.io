@@ -11,6 +11,7 @@ import {
   type Round,
 } from '../../utils/tichu';
 import TichuAvatar from './TichuAvatar.vue';
+import TichuChart from './TichuChart.vue';
 import TichuRoundForm from './TichuRoundForm.vue';
 
 const props = defineProps<{ game: Game; players: Player[] }>();
@@ -26,11 +27,11 @@ const total = computed(() => totalScore(props.game));
 const won = computed(() => winner(props.game));
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+const totals = computed(() => runningTotals(props.game));
 const rows = computed(() => {
-  const totals = runningTotals(props.game);
   return props.game.rounds.map((round, i) => ({
     score: scoreRound(props.game, round),
-    total: totals[i],
+    total: totals.value[i],
     notes: [
       round.double ? 'Double victory' : '',
       ...Object.entries(round.calls).map(
@@ -97,6 +98,8 @@ const confirmDelete = ref(false);
     <UiButton v-if="!won" variant="primary" size="lg" block @click="editing = game.rounds.length">
       Add round {{ game.rounds.length + 1 }}
     </UiButton>
+
+    <TichuChart v-if="totals.length > 1" :totals="totals" :teams="teams" :target="game.target" />
 
     <ol v-if="rows.length" class="rounds">
       <li v-for="(r, i) in rows" :key="i">
