@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { playerStats, scoreRound, totalScore, winner, type Game, type Round } from './tichu';
+import {
+  playerStats,
+  scoreRound,
+  toIcon,
+  totalScore,
+  winner,
+  type Game,
+  type Round,
+} from './tichu';
 
 const teams = { teamA: ['ann', 'abe'], teamB: ['bea', 'bob'] };
 const round = (over: Partial<Round> = {}): Round => ({
@@ -62,6 +70,22 @@ describe('winner', () => {
 
   it('plays on when tied past the target', () => {
     expect(winner(game([doubleA, doubleB], 200))).toBeNull();
+  });
+});
+
+describe('toIcon', () => {
+  it('keeps joined emoji whole', () => {
+    for (const icon of ['🐉', '👍🏽', '🏴󠁧󠁢󠁳󠁣󠁴󠁿', '👩🏽‍❤️‍💋‍👨🏽', '🇯🇵', '龍', '★']) expect(toIcon(icon)).toBe(icon);
+  });
+
+  it('keeps only the newest character', () => {
+    expect(toIcon('🐉🦊')).toBe('🦊');
+    expect(toIcon('🐉 ')).toBe('🐉');
+  });
+
+  it('is empty when there is nothing usable', () => {
+    expect(toIcon('  ')).toBe('');
+    expect(toIcon('a' + '\u0301'.repeat(20))).toBe('');
   });
 });
 

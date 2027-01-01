@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef } from 'vue';
-import { UiButton, UiPanel, UiTabs } from '../ui';
+import { UiButton, UiDialog, UiPanel, UiTabs } from '../ui';
 import type { TichuStore } from '../../utils/tichu-store';
 import TichuGame from './TichuGame.vue';
 import TichuGameList from './TichuGameList.vue';
+import TichuIcon from './TichuIcon.vue';
 import TichuNewGame from './TichuNewGame.vue';
 import TichuPlayers from './TichuPlayers.vue';
 
@@ -26,10 +27,14 @@ const games = computed(() => store.value?.games.value ?? []);
 
 const tab = ref<'games' | 'new' | 'players'>('games');
 const TABS = [
-  { id: 'games', label: 'Games' },
-  { id: 'new', label: 'New game' },
-  { id: 'players', label: 'Players' },
+  { id: 'games', label: 'Games', icon: 'games' },
+  { id: 'new', label: 'New game', icon: 'plus' },
+  { id: 'players', label: 'Players', icon: 'players' },
 ] as const;
+
+const showSettings = ref(false);
+const unsynced = computed(() => store.value?.unsynced.value ?? false);
+const syncLabel = computed(() => (unsynced.value ? 'Waiting to sync' : 'All scores synced'));
 
 const openId = ref('');
 const openGame = computed(() => games.value.find((g) => g.id === openId.value));
@@ -47,6 +52,24 @@ function removeGame(id: string) {
 
 <template>
   <div class="tichu">
+    <header class="top">
+      <h1>Tichu Scorecard</h1>
+      <div v-if="status === 'ready'" class="tools">
+        <span
+          class="sync"
+          :class="{ waiting: unsynced }"
+          role="img"
+          :aria-label="syncLabel"
+          :title="syncLabel"
+        >
+          <TichuIcon :name="unsynced ? 'syncing' : 'synced'" :size="20" />
+        </span>
+        <UiButton variant="ghost" icon aria-label="Settings" @click="showSettings = true">
+          <TichuIcon name="settings" :size="20" />
+        </UiButton>
+      </div>
+    </header>
+
     <p v-if="error" class="error" role="alert">{{ error }}</p>
 
     <p v-if="loadFailed" class="error" role="alert">
@@ -89,7 +112,12 @@ function removeGame(id: string) {
         @remove="removeGame(openGame.id)"
       />
       <template v-else>
-        <UiTabs v-model="tab" :tabs="TABS" id-prefix="tichu-" />
+        <UiTabs v-model="tab" class="tabs" :tabs="TABS" id-prefix="tichu-">
+          <template #tab="{ tab: t }">
+            <TichuIcon :name="TABS.find((x) => x.id === t.id)!.icon" />
+            {{ t.label }}
+          </template>
+        </UiTabs>
         <section
           :id="`tichu-panel-${tab}`"
           class="panel"
@@ -114,16 +142,29 @@ function removeGame(id: string) {
             :games="games"
             :players="players"
             @add="store.addPlayer($event)"
-            @rename="(id, name) => store!.renamePlayer(id, name)"
+            @update="(id, name, icon) => store!.updatePlayer(id, name, icon)"
             @remove="store.deletePlayer($event)"
           />
         </section>
       </template>
 
-      <footer class="foot">
-        <span>{{ store.unsynced.value ? 'Waiting to sync…' : 'All scores synced' }}</span>
-        <UiButton variant="link" @click="store.signOut()">Sign out</UiButton>
-      </footer>
+      <UiDialog v-model="showSettings" title="Settings" size="sm">
+        <p class="sync-note">
+          {{
+            unsynced
+              ? "Some scores haven't synced. Go online first, or signing out will lose them."
+              : 'All scores synced. Signing out removes them from this device only.'
+          }}
+        </p>
+        <UiButton
+          size="lg"
+          block
+          :variant="unsynced ? 'danger' : 'secondary'"
+          @click="store.signOut()"
+        >
+          {{ unsynced ? 'Sign out and lose them' : 'Sign out' }}
+        </UiButton>
+      </UiDialog>
     </template>
   </div>
 </template>
@@ -131,7 +172,6 @@ function removeGame(id: string) {
 <style scoped>
 .tichu {
   max-width: 560px;
-  margin-top: 1.25rem;
 }
 
 .lead {
@@ -160,13 +200,39 @@ function removeGame(id: string) {
   border-radius: var(--ui-radius);
 }
 
-.foot {
+.top {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  margin-top: 2rem;
-  padding-top: 0.75rem;
-  font-size: 0.8125rem;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: -0.5rem;
+}
+
+.sync {
+  display: inline-flex;
   color: var(--vp-c-text-2);
-  border-top: 1px solid var(--vp-c-divider);
+}
+
+.sync.waiting {
+  color: var(--vp-c-warning-1);
+}
+
+/* Tighter than the kit's tabs, so all three fit on a phone with their icons. */
+.tabs :deep(.ui-tabs__tab) {
+  gap: 5px;
+  padding-inline: 10px;
+}
+
+.sync-note {
+  margin: 0 0 1rem;
+  color: var(--vp-c-text-2);
 }
 </style>

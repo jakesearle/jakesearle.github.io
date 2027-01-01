@@ -32,7 +32,7 @@ Their page opens by itself. Delete the document to remove their access. Do this 
 
 ## What's stored
 
-- `players`: a nickname, nothing else. The rules reject extra fields.
+- `players`: a nickname and an optional one-character icon, nothing else. The rules reject extra fields.
 - `games`: the two teams, the target score, the date, and each round.
 - Firebase Authentication keeps the name and email of anyone who signs in, visible only in the
   console. People who just play never sign in.

@@ -26,7 +26,7 @@ const ready = computed(() => seats.value.every((id) => props.players.some((p) =>
 const takenElsewhere = (id: string, seat: number) =>
   seats.value.some((other, i) => i !== seat && other === id);
 
-/** The "Add new player…" option. It opens a dialog instead of filling the seat. */
+/** The "Add new…" option. It opens a dialog instead of filling the seat. */
 const ADD_NEW = 'add-new';
 const addingSeat = ref<number | null>(null);
 let previous = '';
@@ -70,7 +70,7 @@ function start() {
           :aria-label="`${team.label}, player ${(seat % 2) + 1}`"
           @update:model-value="pick(seat, $event)"
         >
-          <option value="" disabled>Pick a player</option>
+          <option value="" disabled>Pick…</option>
           <option
             v-for="p in players"
             :key="p.id"
@@ -79,7 +79,7 @@ function start() {
           >
             {{ p.name }}
           </option>
-          <option :value="ADD_NEW">Add new player…</option>
+          <option :value="ADD_NEW">Add new…</option>
         </UiSelect>
       </div>
     </UiPanel>

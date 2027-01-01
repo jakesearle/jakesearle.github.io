@@ -10,12 +10,14 @@ import {
   type Player,
   type Round,
 } from '../../utils/tichu';
+import TichuAvatar from './TichuAvatar.vue';
 import TichuRoundForm from './TichuRoundForm.vue';
 
 const props = defineProps<{ game: Game; players: Player[] }>();
 const emit = defineEmits<{ back: []; save: [rounds: Round[]]; remove: [] }>();
 
 const nameOf = (id: string) => props.players.find((p) => p.id === id)?.name ?? 'Removed player';
+const iconOf = (id: string) => props.players.find((p) => p.id === id)?.icon;
 const teams = computed(() => ({
   a: props.game.teamA.map(nameOf).join(' & '),
   b: props.game.teamB.map(nameOf).join(' & '),
@@ -75,6 +77,15 @@ const confirmDelete = ref(false);
 
     <div class="board">
       <div v-for="t in ['a', 'b'] as const" :key="t" class="side" :class="{ won: won === t }">
+        <span class="avatars">
+          <TichuAvatar
+            v-for="id in t === 'a' ? game.teamA : game.teamB"
+            :id="id"
+            :key="id"
+            :name="nameOf(id)"
+            :icon="iconOf(id)"
+          />
+        </span>
         <span class="names">{{ teams[t] }}</span>
         <span class="total">{{ total[t] }}</span>
       </div>
@@ -111,6 +122,7 @@ const confirmDelete = ref(false);
       <TichuRoundForm
         :game="game"
         :name-of="nameOf"
+        :icon-of="iconOf"
         :number="editing! + 1"
         :round="isNew ? undefined : game.rounds[editing!]"
         @save="saveRound"
@@ -152,6 +164,12 @@ const confirmDelete = ref(false);
 .side.won {
   background-color: var(--vp-c-brand-soft);
   border-color: var(--vp-c-brand-1);
+}
+
+.avatars {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.35rem;
 }
 
 .names {

@@ -17,6 +17,4 @@ head:
 import TichuApp from '../components/tichu/TichuApp.vue'
 </script>
 
-# Tichu Scorecard
-
 <TichuApp />

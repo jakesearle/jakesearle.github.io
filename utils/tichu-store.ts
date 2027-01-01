@@ -84,7 +84,7 @@ export function createTichuStore() {
       (snap) => {
         unsyncedPlayers.value = snap.metadata.hasPendingWrites;
         players.value = snap.docs
-          .map((d) => ({ id: d.id, name: d.data().name as string }))
+          .map((d): Player => ({ id: d.id, name: d.data().name, icon: d.data().icon ?? '' }))
           .sort((a, b) => a.name.localeCompare(b.name));
       },
       fail
@@ -157,13 +157,9 @@ export function createTichuStore() {
     }
   }
 
-  /** Signs out and wipes this device's copy of the scores. */
+  /** Signs out and wipes this device's copy of the scores, so warn first if any are `unsynced`. */
   async function signOut() {
     error.value = '';
-    if (unsynced.value) {
-      error.value = "Some scores haven't synced yet. Go online before signing out so they're kept.";
-      return;
-    }
     stopMember();
     stopData();
     await authSignOut(auth);
@@ -184,8 +180,8 @@ export function createTichuStore() {
     return ref.id;
   }
 
-  function renamePlayer(id: string, name: string) {
-    updateDoc(doc(db, 'players', id), { name }).catch(fail);
+  function updatePlayer(id: string, name: string, icon: string) {
+    updateDoc(doc(db, 'players', id), { name, icon }).catch(fail);
   }
 
   function deletePlayer(id: string) {
@@ -216,7 +212,7 @@ export function createTichuStore() {
     signIn,
     signOut,
     addPlayer,
-    renamePlayer,
+    updatePlayer,
     deletePlayer,
     addGame,
     saveRounds,

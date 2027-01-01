@@ -18,10 +18,12 @@ service cloud.firestore {
     match /players/{id} {
       function validPlayer() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['name'])
+        return d.keys().hasOnly(['name', 'icon'])
           && d.name is string
           && d.name.size() > 0
-          && d.name.size() <= 30;
+          && d.name.size() <= 30
+          // An emoji. Some are several characters joined together.
+          && (!('icon' in d) || (d.icon is string && d.icon.size() <= 16));
       }
       allow read, delete: if isMember();
       allow create, update: if isMember() && validPlayer();
