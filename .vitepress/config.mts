@@ -7,7 +7,7 @@ export default defineConfig({
   cleanUrls: true,
   // Markdown files that are notes/scaffolding, not pages. Without this,
   // VitePress builds every .md in the repo into a public URL.
-  srcExclude: ['**/README.md', '**/TODO.md', 'scripts/**'],
+  srcExclude: ['**/README.md', '**/TODO.md', 'scripts/**', 'docs/**'],
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     nav: [
