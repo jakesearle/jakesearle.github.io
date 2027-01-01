@@ -55,6 +55,11 @@ function start(teamA: string[], teamB: string[], target: number) {
   tab.value = 'games';
 }
 
+function reopen(id: string) {
+  openId.value = id;
+  tab.value = 'games';
+}
+
 function removeGame(id: string) {
   store.value!.deleteGame(id);
   openId.value = '';
@@ -150,7 +155,9 @@ function removeGame(id: string) {
           <TichuNewGame
             v-else-if="tab === 'new'"
             :players="players"
+            :games="games"
             :add-player="store.addPlayer"
+            @open="reopen"
             @start="start"
           />
           <TichuPlayers

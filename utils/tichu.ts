@@ -89,6 +89,21 @@ export function winner(game: Game): TeamId | null {
   return a > b ? 'a' : 'b';
 }
 
+/** The same partners against the same partners, whichever side or seat they're in. */
+export function sameTeams(x: Teams, y: Teams): boolean {
+  const key = (g: Teams) =>
+    [g.teamA, g.teamB]
+      .map((team) => [...team].sort().join())
+      .sort()
+      .join('|');
+  return key(x) === key(y);
+}
+
+/** A game these teams haven't finished yet, if there is one. */
+export function findUnfinished(games: readonly Game[], teams: Teams): Game | undefined {
+  return games.find((g) => !winner(g) && sameTeams(g, teams));
+}
+
 export interface PlayerStats {
   /** Finished games only. */
   games: number;
