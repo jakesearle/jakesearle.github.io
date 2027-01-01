@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  findUnfinished,
   playerStats,
   scoreRound,
   toIcon,
@@ -86,6 +87,43 @@ describe('toIcon', () => {
   it('is empty when there is nothing usable', () => {
     expect(toIcon('  ')).toBe('');
     expect(toIcon('a' + '\u0301'.repeat(20))).toBe('');
+  });
+});
+
+describe('findUnfinished', () => {
+  const open = game([round()]);
+
+  it('matches the same teams in any order', () => {
+    for (const [teamA, teamB] of [
+      [
+        ['ann', 'abe'],
+        ['bea', 'bob'],
+      ],
+      [
+        ['abe', 'ann'],
+        ['bea', 'bob'],
+      ],
+      [
+        ['bea', 'bob'],
+        ['ann', 'abe'],
+      ],
+      [
+        ['bob', 'bea'],
+        ['abe', 'ann'],
+      ],
+    ]) {
+      expect(findUnfinished([open], { teamA, teamB })).toBe(open);
+    }
+  });
+
+  it('ignores the same four players with different partners', () => {
+    expect(
+      findUnfinished([open], { teamA: ['ann', 'bea'], teamB: ['abe', 'bob'] })
+    ).toBeUndefined();
+  });
+
+  it('ignores finished games', () => {
+    expect(findUnfinished([game([round({ double: true })], 200)], teams)).toBeUndefined();
   });
 });
 
