@@ -10,9 +10,23 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/members/$(request.auth.uid));
     }
 
-    // The approved scorekeepers. Only the Firebase console can add one.
+    function isOwner() {
+      return isMember()
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.get('owner', false) == true;
+    }
+
+    // The approved scorekeepers. An owner can add and remove the others from the app.
+    // Only the Firebase console can make someone an owner, or change one.
     match /members/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
+      allow list: if isOwner();
+      allow create: if isOwner()
+        && uid.matches('[A-Za-z0-9]{20,40}')
+        && request.resource.data.keys().hasOnly(['name'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 30;
+      allow delete: if isOwner() && resource.data.get('owner', false) != true;
     }
 
     match /players/{id} {

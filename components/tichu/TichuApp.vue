@@ -7,6 +7,7 @@ import TichuGameList from './TichuGameList.vue';
 import TichuIcon from './TichuIcon.vue';
 import TichuNewGame from './TichuNewGame.vue';
 import TichuPlayers from './TichuPlayers.vue';
+import TichuScorekeepers from './TichuScorekeepers.vue';
 
 // Loaded on the client only, so Firebase stays out of the prerendered page.
 const store = shallowRef<TichuStore | null>(null);
@@ -35,6 +36,16 @@ const TABS = [
 const showSettings = ref(false);
 const unsynced = computed(() => store.value?.unsynced.value ?? false);
 const syncLabel = computed(() => (unsynced.value ? 'Waiting to sync' : 'All scores synced'));
+
+const copied = ref(false);
+async function copyCode() {
+  try {
+    await navigator.clipboard.writeText(store.value!.uid.value);
+    copied.value = true;
+  } catch {
+    // Clipboard blocked. The code is on screen to select by hand.
+  }
+}
 
 const openId = ref('');
 const openGame = computed(() => games.value.find((g) => g.id === openId.value));
@@ -90,11 +101,16 @@ function removeGame(id: string) {
 
     <UiPanel v-else-if="status === 'not-approved'" title="Waiting for approval">
       <p class="lead">
-        You're signed in, but not on the scorekeeper list. Send this ID to the site's owner. This
+        You're signed in, but not on the scorekeeper list. Send this code to the site's owner. This
         page opens by itself once you're added.
       </p>
       <code class="uid">{{ store!.uid.value }}</code>
-      <UiButton @click="store!.signOut()">Sign out</UiButton>
+      <div class="actions">
+        <UiButton variant="primary" @click="copyCode">
+          {{ copied ? 'Copied' : 'Copy code' }}
+        </UiButton>
+        <UiButton @click="store!.signOut()">Sign out</UiButton>
+      </div>
     </UiPanel>
 
     <UiPanel v-else-if="status === 'offline'" title="You're offline">
@@ -149,6 +165,14 @@ function removeGame(id: string) {
       </template>
 
       <UiDialog v-model="showSettings" title="Settings" size="sm">
+        <p v-if="error" class="error" role="alert">{{ error }}</p>
+        <TichuScorekeepers
+          v-if="store.isOwner.value"
+          :scorekeepers="store.scorekeepers.value"
+          :me="store.uid.value"
+          @add="(id, name) => store!.addScorekeeper(id, name)"
+          @remove="store.removeScorekeeper($event)"
+        />
         <p class="sync-note">
           {{
             unsynced
@@ -183,6 +207,11 @@ function removeGame(id: string) {
   margin-bottom: 1rem;
   overflow-wrap: anywhere;
   user-select: all;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
 }
 
 .panel {

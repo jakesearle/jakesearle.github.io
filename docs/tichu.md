@@ -22,18 +22,24 @@ These steps are for starting over.
 Those four values are public by design and fine to commit. A service account key is not: never
 download one into this repo.
 
-## Approving a scorekeeper
+## Scorekeepers
 
-1. They open `/tichu/`, sign in, and send you the ID it shows.
-2. In **Firestore → Data**, add a document to the `members` collection (create it the first time).
-   Use their ID as the **document ID**. It needs no fields.
+The **owner** approves people from the app:
 
-Their page opens by itself. Delete the document to remove their access. Do this for yourself first.
+1. They open `/tichu/`, sign in, and send you the code it shows.
+2. In **Settings → Scorekeepers**, enter their name and code. Their page opens by itself.
+
+**Remove** in the same list takes away their access. Other scorekeepers can't see or change it.
+
+Only the Firebase console can make someone an owner. In **Firestore → Data → members**, open the
+document named with their code (or add it) and set a field `owner` to the **boolean** `true`. Do
+this for yourself first. The app can't remove an owner, so you can't lock yourself out.
 
 ## What's stored
 
 - `players`: a nickname and an optional one-character icon, nothing else. The rules reject extra fields.
 - `games`: the two teams, the target score, the date, and each round.
+- `members`: each scorekeeper's code and the name the owner gave them.
 - Firebase Authentication keeps the name and email of anyone who signs in, visible only in the
   console. People who just play never sign in.
 
@@ -63,7 +69,7 @@ npx firebase-tools@15 emulators:start --only auth,firestore --project demo-tichu
 VITE_TICHU_EMULATOR=1 npm run dev
 ```
 
-Approve the fake account with the ID from the page:
+Approve the fake account with the code from the page:
 
 ```sh
 curl -X PATCH -H "Authorization: Bearer owner" -H "Content-Type: application/json" -d '{"fields":{}}' \
