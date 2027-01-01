@@ -90,11 +90,15 @@ components/<domain>/ Vue components, grouped to match their section
 utils/               Framework-free logic, with colocated *.test.ts
 public/              Static assets served from the site root
 scripts/             Standalone helper scripts (not part of the site build)
+docs/                Notes for working on the site (not published)
 .vitepress/          Site config and theme
 ```
 
 Components are imported directly by the page that uses them rather than registered globally,
 so each page only ships the widgets it renders.
+
+Buttons, inputs, dialogs and other controls come from the shared kit in `components/ui/`. See
+[docs/design-system.md](docs/design-system.md) for the look, the kit, and the decisions behind them.
 
 ## RoA2 Character Portraits
 
