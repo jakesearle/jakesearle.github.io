@@ -8,6 +8,7 @@ import TichuIcon from './TichuIcon.vue';
 import TichuNewGame from './TichuNewGame.vue';
 import TichuPlayers from './TichuPlayers.vue';
 import TichuScorekeepers from './TichuScorekeepers.vue';
+import TichuSignIn from './TichuSignIn.vue';
 
 // Loaded on the client only, so Firebase stays out of the prerendered page.
 const store = shallowRef<TichuStore | null>(null);
@@ -99,9 +100,7 @@ function removeGame(id: string) {
 
     <UiPanel v-else-if="status === 'signed-out'" title="Scorekeepers only">
       <p class="lead">Sign in to see players and keep score.</p>
-      <UiButton variant="primary" size="lg" block @click="store!.signIn()">
-        Sign in with Google
-      </UiButton>
+      <TichuSignIn :store="store!" />
     </UiPanel>
 
     <UiPanel v-else-if="status === 'not-approved'" title="Waiting for approval">

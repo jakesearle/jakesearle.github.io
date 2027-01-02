@@ -9,10 +9,13 @@ import { computed, ref, shallowRef } from 'vue';
 import { initializeApp } from 'firebase/app';
 import {
   connectAuthEmulator,
+  createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithCredential,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut as authSignOut,
 } from 'firebase/auth';
@@ -46,6 +49,21 @@ export interface Scorekeeper {
 
 /** `VITE_TICHU_EMULATOR=1 npm run dev` uses local emulators and a fake login. */
 const useEmulator = import.meta.env.DEV && !!import.meta.env.VITE_TICHU_EMULATOR;
+
+const AUTH_ERRORS: Record<string, string> = {
+  'auth/popup-blocked':
+    'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.',
+  'auth/unauthorized-domain': "This address isn't on Firebase's list of authorized domains yet.",
+  'auth/operation-not-allowed': "This way of signing in isn't turned on in Firebase yet.",
+  'auth/invalid-email': "That doesn't look like an email address.",
+  'auth/invalid-credential': 'Wrong email or password.',
+  'auth/wrong-password': 'Wrong email or password.',
+  'auth/user-not-found': 'Wrong email or password.',
+  'auth/email-already-in-use':
+    'That email already has an account. Sign in instead, with Google if you used it before.',
+  'auth/weak-password': 'Pick a longer password.',
+  'auth/too-many-requests': 'Too many tries. Wait a few minutes, or reset your password.',
+};
 
 export function createTichuStore() {
   const status = ref<Status>('loading');
@@ -170,6 +188,17 @@ export function createTichuStore() {
     });
   }
 
+  function clearError() {
+    error.value = '';
+  }
+
+  function failAuth(e: unknown) {
+    console.error(e);
+    error.value =
+      AUTH_ERRORS[(e as { code?: string }).code ?? ''] ??
+      "That didn't work. Check your connection and try again.";
+  }
+
   async function signIn() {
     error.value = '';
     try {
@@ -182,14 +211,32 @@ export function createTichuStore() {
     } catch (e) {
       const code = (e as { code?: string }).code;
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      console.error(e);
-      error.value =
-        code === 'auth/popup-blocked'
-          ? 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.'
-          : code === 'auth/unauthorized-domain'
-            ? "This address isn't on Firebase's list of authorized domains yet."
-            : "Couldn't sign in. Check your connection and try again.";
+      failAuth(e);
     }
+  }
+
+  async function signInWithEmail(email: string, password: string) {
+    error.value = '';
+    await signInWithEmailAndPassword(auth, email, password).catch(failAuth);
+  }
+
+  async function createAccount(email: string, password: string) {
+    error.value = '';
+    await createUserWithEmailAndPassword(auth, email, password).catch(failAuth);
+  }
+
+  /** True if the request went through, which doesn't reveal whether the account exists. */
+  async function resetPassword(email: string): Promise<boolean> {
+    error.value = '';
+    try {
+      await sendPasswordResetEmail(auth, email);
+    } catch (e) {
+      if ((e as { code?: string }).code !== 'auth/user-not-found') {
+        failAuth(e);
+        return false;
+      }
+    }
+    return true;
   }
 
   /** Signs out and wipes this device's copy of the scores, so warn first if any are `unsynced`. */
@@ -257,7 +304,11 @@ export function createTichuStore() {
     scorekeepers,
     addScorekeeper,
     removeScorekeeper,
+    clearError,
     signIn,
+    signInWithEmail,
+    createAccount,
+    resetPassword,
     signOut,
     addPlayer,
     updatePlayer,
