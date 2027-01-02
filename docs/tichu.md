@@ -1,6 +1,6 @@
 # Tichu scorecard
 
-The page is at `/tichu/`. GitHub Pages serves the code, Google sign-in says who someone is, and
+The page is at `/tichu/`. GitHub Pages serves the code, Firebase sign-in says who someone is, and
 Firestore holds the players and games. **`firestore.rules` is what protects the data**: only people
 listed in the `members` collection can read or write anything.
 
@@ -11,7 +11,8 @@ These steps are for starting over.
 
 1. In the [Firebase console](https://console.firebase.google.com/), create a project. Skip Google
    Analytics. The free Spark plan is enough.
-2. **Authentication → Sign-in method:** enable **Google**.
+2. **Authentication → Sign-in method:** enable **Google** and **Email/Password** (leave
+   **Email link** off).
 3. **Authentication → Settings → Authorized domains:** add `jake.searle.garden`.
    `localhost` is needed only to sign in to the real project from the dev server.
 4. **Firestore Database:** create a database in **production mode**, in a region near you.
@@ -35,13 +36,18 @@ Only the Firebase console can make someone an owner. In **Firestore → Data →
 document named with their code (or add it) and set a field `owner` to the **boolean** `true`. Do
 this for yourself first. The app can't remove an owner, so you can't lock yourself out.
 
+Sign-in is with Google, or an email and password. Anyone can create an account, but it opens nothing
+until the owner approves it. Each account has its own code, so someone who switches to a different
+email needs approving again.
+
 ## What's stored
 
 - `players`: a nickname and an optional one-character icon, nothing else. The rules reject extra fields.
 - `games`: the two teams, the target score, the date, and each round.
 - `members`: each scorekeeper's code and the name the owner gave them.
 - Firebase Authentication keeps the name and email of anyone who signs in, visible only in the
-  console. People who just play never sign in.
+  console. It handles passwords too, so they never reach the database. People who just play never
+  sign in.
 
 Each phone also keeps a copy of the scores so a dropped connection doesn't interrupt a game.
 Signing out wipes it. Opening the page from scratch still needs a connection.
